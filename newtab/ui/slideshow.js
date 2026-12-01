@@ -14,6 +14,7 @@ import {
   DEFAULT_HOSTED_BRANCH,
   DEFAULT_HOSTED_PATH,
   parseHostedSource,
+  getHostedSlideLabel,
   hostedSlideshowStore,
 } from '../../lib/hosted-wallpapers.js';
 
@@ -88,7 +89,7 @@ export function createSlideshowModel(ctx) {
           const idx = foundIdx >= 0
             ? foundIdx
             : ((hostedSlideshowStore.getData().index % Math.max(1, total)) + Math.max(1, total)) % Math.max(1, total);
-          const label = slide.category || slide.name || 'My GitHub';
+          const label = getHostedSlideLabel(slide);
           const title = slide.category ? `${slide.category} / ${slide.name}` : (slide.name || label);
           return { icon: '🖼️', label, idx, total, title };
         },
@@ -264,10 +265,10 @@ export function createSlideshowModel(ctx) {
     return slide;
   }
 
-  async function advanceSlide(modeOverride) {
+  async function advanceSlide(modeOverride, categoryOverride) {
     const mode = modeOverride || resolveBackgroundMode(state.getSettings());
     if (mode === 'hosted') {
-      const category = state.getSettings().backgroundHostedCategory || 'all';
+      const category = categoryOverride || state.getSettings().backgroundHostedCategory || 'all';
       return hostedSlideshowStore.advance(category);
     }
     return animeSlideshowStore.advance();
@@ -292,7 +293,7 @@ export function createSlideshowModel(ctx) {
     return {
       slides,
       current: hostedSlideshowStore.getCurrentSlide(category),
-      categories: hostedSlideshowStore.getCategories(),
+      categories: hostedSlideshowStore.getCategoryOptions(),
     };
   }
 
@@ -304,20 +305,20 @@ export function createSlideshowModel(ctx) {
     };
   }
 
-  function getCurrentSlide(modeOverride) {
+  function getCurrentSlide(modeOverride, categoryOverride) {
     const settings = state.getSettings();
     const mode = modeOverride || resolveBackgroundMode(settings);
     if (mode === 'hosted') {
-      return hostedSlideshowStore.getCurrentSlide(settings.backgroundHostedCategory || 'all');
+      return hostedSlideshowStore.getCurrentSlide(categoryOverride || settings.backgroundHostedCategory || 'all');
     }
     return animeSlideshowStore.getCurrentSlide();
   }
 
-  function getSlideCount(modeOverride) {
+  function getSlideCount(modeOverride, categoryOverride) {
     const settings = state.getSettings();
     const mode = modeOverride || resolveBackgroundMode(settings);
     if (mode === 'hosted') {
-      return hostedSlideshowStore.getVisibleSlides(settings.backgroundHostedCategory || 'all').length;
+      return hostedSlideshowStore.getVisibleSlides(categoryOverride || settings.backgroundHostedCategory || 'all').length;
     }
     return animeSlideshowStore.getData().slides.length;
   }
@@ -339,7 +340,7 @@ export function createSlideshowModel(ctx) {
     loadAnimeSlides,
     loadHostedSlides,
     setHostedCategory,
-    getHostedCategories: () => hostedSlideshowStore.getCategories(),
+    getHostedCategories: () => hostedSlideshowStore.getCategoryOptions(),
     getCurrentSlide,
     getSlideCount,
   };

@@ -6,6 +6,10 @@ import {
   DEFAULT_HOSTED_PATH,
   HOSTED_CACHE_TTL_MS,
   isImageFilename,
+  categoryFromRelativePath,
+  formatHostedSegmentLabel,
+  getHostedSlideLabel,
+  matchesHostedCategory,
   parseHostedSource,
   normalizeHostedIndexPayload,
   fetchHostedWallpapers,
@@ -238,5 +242,71 @@ describe('createHostedSlideshowStore', () => {
     assert.equal(store.shouldRotateOnLoad('fixed', 10, now + HOSTED_CACHE_TTL_MS), false);
     assert.equal(store.shouldRotateOnLoad('slideshow', 15, now + 5000), false);
     assert.equal(store.shouldRotateOnLoad('slideshow', 15, now + 20000), true);
+  });
+
+  it('supports nested series directories like anime/one_piece and anime/naruto across git tree and store filters', async () => {
+    assert.equal(categoryFromRelativePath('anime/one_piece/01.jpg'), 'anime/one_piece');
+    assert.equal(categoryFromRelativePath('wallpapers/anime/naruto/02.png', 'wallpapers'), 'anime/naruto');
+    assert.equal(formatHostedSegmentLabel('one_piece'), 'One Piece');
+    assert.equal(getHostedSlideLabel({ category: 'anime/one_piece', name: '01.jpg' }), 'One Piece');
+    assert.equal(matchesHostedCategory('anime/one_piece', 'anime'), true);
+    assert.equal(matchesHostedCategory('anime/one_piece', 'anime/one_piece'), true);
+    assert.equal(matchesHostedCategory('anime/one_piece', 'anime/naruto'), false);
+
+    const mockTreeFetch = async (url) => {
+      if (url.includes('index.json')) {
+        return { ok: false, status: 404, async json() { return {}; } };
+      }
+      if (url.includes('/git/trees/main?recursive=1')) {
+        return {
+          ok: true,
+          async json() {
+            return {
+              truncated: false,
+              tree: [
+                { type: 'blob', path: 'wallpapers/anime/one_piece/luffy.jpg' },
+                { type: 'blob', path: 'wallpapers/anime/one_piece/zoro.png' },
+                { type: 'blob', path: 'wallpapers/anime/naruto/kakashi.webp' },
+                { type: 'blob', path: 'wallpapers/minimal/dark.png' },
+                { type: 'blob', path: 'wallpapers/README.md' },
+              ],
+            };
+          },
+        };
+      }
+      return { ok: false, status: 404, async json() { return {}; } };
+    };
+
+    const store = createHostedSlideshowStore({
+      storage: createMemoryStorage(),
+      fetchImpl: mockTreeFetch,
+    });
+    await store.load();
+
+    const source = { repo: 'boreyleang/link-dashboard', branch: 'main', path: 'wallpapers' };
+    const slides = await store.ensureSlides(source);
+    assert.equal(slides.length, 4);
+
+    assert.deepEqual(store.getCategories(), [
+      'anime',
+      'anime/naruto',
+      'anime/one_piece',
+      'minimal',
+    ]);
+
+    assert.equal(store.getVisibleSlides('anime').length, 3);
+    assert.equal(store.getVisibleSlides('anime/one_piece').length, 2);
+    assert.equal(store.getVisibleSlides('anime/naruto').length, 1);
+
+    const options = store.getCategoryOptions();
+    assert.deepEqual(
+      options.map((o) => o.displayLabel),
+      [
+        'Anime (all) · 3',
+        '  └ Naruto · 1',
+        '  └ One Piece · 2',
+        'Minimal · 1',
+      ],
+    );
   });
 });

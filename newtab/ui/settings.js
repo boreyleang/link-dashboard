@@ -178,7 +178,14 @@ export function createSettingsModel(ctx) {
 
   function renderHostedCategoryOptions(categories = [], selectedValue = 'all') {
     if (!els.settingBgHostedCategory) return;
-    const list = Array.isArray(categories) ? categories.filter(Boolean) : [];
+    const rawList = Array.isArray(categories) ? categories : [];
+    const items = rawList
+      .map((entry) => (
+        typeof entry === 'string'
+          ? { value: entry, displayLabel: entry }
+          : { value: entry?.value, displayLabel: entry?.displayLabel || entry?.value }
+      ))
+      .filter((entry) => entry.value);
     els.settingBgHostedCategory.innerHTML = '';
 
     const allOpt = document.createElement('option');
@@ -186,15 +193,17 @@ export function createSettingsModel(ctx) {
     allOpt.textContent = 'All categories';
     els.settingBgHostedCategory.appendChild(allOpt);
 
-    for (const category of list) {
+    const validValues = new Set();
+    for (const item of items) {
+      validValues.add(item.value);
       const opt = document.createElement('option');
-      opt.value = category;
-      opt.textContent = category;
+      opt.value = item.value;
+      opt.textContent = item.displayLabel;
       els.settingBgHostedCategory.appendChild(opt);
     }
 
     const clean = String(selectedValue || 'all').trim() || 'all';
-    els.settingBgHostedCategory.value = clean === 'all' || list.includes(clean) ? clean : 'all';
+    els.settingBgHostedCategory.value = clean === 'all' || validValues.has(clean) ? clean : 'all';
   }
 
   function syncHostedControls() {
@@ -346,7 +355,8 @@ export function createSettingsModel(ctx) {
     const color = normalizeHex(els.settingBgColor.value) || BG_DARK;
     els.bgPreview.style.backgroundColor = color;
     if (bgMode === 'anime' || bgMode === 'hosted') {
-      const slide = ctx.slideshow?.getCurrentSlide?.(bgMode);
+      const category = bgMode === 'hosted' ? (els.settingBgHostedCategory?.value || 'all') : undefined;
+      const slide = ctx.slideshow?.getCurrentSlide?.(bgMode, category);
       els.bgPreviewWrap.hidden = false;
       if (slide?.url) {
         const safe = slide.url.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
@@ -772,10 +782,11 @@ export function createSettingsModel(ctx) {
       loadHostedWallpapers({ force: true });
     });
     els.btnNextHostedSlide?.addEventListener('click', async () => {
-      if (!ctx.slideshow?.getSlideCount('hosted')) {
+      const category = els.settingBgHostedCategory?.value || 'all';
+      if (!ctx.slideshow?.getSlideCount('hosted', category)) {
         await loadHostedWallpapers({ force: true });
       } else {
-        await ctx.slideshow?.advanceSlide?.('hosted');
+        await ctx.slideshow?.advanceSlide?.('hosted', category);
         updateBgPreview();
       }
     });

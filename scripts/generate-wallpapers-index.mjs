@@ -41,7 +41,7 @@ async function walkWallpapers(dir, relDir = '') {
 
     const posixRel = toPosixPath(relPath);
     const parts = posixRel.split('/');
-    const category = parts.length > 1 ? parts[0] : '';
+    const category = parts.length > 1 ? parts.slice(0, -1).join('/') : '';
 
     results.push({
       name: entry.name,
