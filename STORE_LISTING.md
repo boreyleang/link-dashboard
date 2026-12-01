@@ -45,39 +45,41 @@ Link Dashboard turns your browser's New Tab page into a clean, customizable home
 
 ★ WHY YOU'LL LIKE IT
 • Your shortcuts replace the default New Tab — open a tab, and they're already there.
-• Everything is stored locally on your device. No account, no sign-in, no cloud sync, no tracking.
-• Works offline. The only network calls are optional icon and background-image searches.
+• Your shortcuts, notes, and backups are stored locally on your device, with optional Chrome Sync across your signed-in browsers. No developer account, no third-party tracking.
+• Built-in curated wallpapers, gradients, icons, and favicons load fast and stay cached locally.
 
 ★ WHAT YOU CAN DO
-• Add, edit, and delete link shortcuts with a title, URL, and optional description.
-• Pick an icon three ways: enter an image URL, upload your own image, or search a library of thousands of free icons (powered by Iconify). Leave the icon empty and the site's favicon is used automatically.
-• Choose a per-tile accent color, or a dashboard-wide background color.
-• Set a background wallpaper from an image URL, an uploaded photo, or free Creative Commons images (powered by Openverse).
+• Add, edit, and delete link shortcuts with a title, URL, and optional description — or save any open tab in one click using the toolbar popup.
+• Pick an icon three ways: enter an image URL, upload your own image, or search thousands of free icons (powered by Iconify). Leave the icon empty and the site's favicon is fetched and cached automatically.
+• Choose a per-tile accent color, a custom dashboard background color, or modern light & dark gradients.
+• Set a background wallpaper from the built-in Anime wallpaper slideshow (choose All anime for a random slideshow across 20 popular series or pick a specific series, with Fixed image or Auto slideshow timing in seconds), an image URL, or an uploaded photo.
 • Adjust tile size (small / medium / large) and grid columns (auto or fixed).
-• Show or hide labels under icons.
-• Organize links with groups — rename groups, reorder them, and assign each group a color and emoji.
+• Show or hide labels under icons, with hover zoom animations and clean icon shadows.
+• Organize links with groups — choose flat, grid, or tabs layout (flat by default), rename/reorder groups, and assign each group a color and emoji.
 • Drag & drop to reorder tiles.
 • Mark favorites for one-tap access.
 • Archive links you don't need right now without deleting them.
 • Search your links instantly with a command palette (Ctrl/Cmd+K).
-• A "Recent" bar remembers the shortcuts you click most, so you can jump back to them.
+• A "Recent" bar remembers the shortcuts you click inside the dashboard, so you can jump back quickly.
 • Optional bookmarks widget shows your browser's bookmark tree so you can browse and open bookmarks from the new tab.
 • Optional notes widget for quick text you want to keep in front of you.
-• A clock and theme controls (light / dark / auto).
+• A clock and theme controls (auto following your system light/dark setting with dark-mode priority, or explicit light/dark).
 • Lock the layout to prevent accidental edits; unlock when you want to rearrange.
 
 ★ BACKUP & PORTABILITY
 • Export your entire dashboard to a JSON file and import it on another computer.
+• Optional Chrome Sync (`chrome.storage.sync`) keeps lightweight shortcuts and settings backed up automatically across devices (while large embedded photos remain local-only).
 • Optional automatic backups on an hourly, daily, weekly, or monthly schedule, kept locally on your device. Restore or delete individual snapshots any time.
 
 ★ PRIVACY
-Link Dashboard is offline-first. Your shortcuts, groups, settings, notes, and backups are saved only in your browser's local storage. The extension does not require an account and does not send your data to any server. The only outbound requests are for optional icon searches (Iconify) and background-image searches (Openverse), which carry only your search query — never your dashboard contents. Bookmarks are read-only and never leave the browser. See the privacy policy link on this listing for full details.
+Your shortcuts, groups, settings, notes, and backups are stored in your browser (`chrome.storage.local`, `localStorage`, and optional `chrome.storage.sync`). The extension does not require a developer account and does not collect analytics, telemetry, or browsing history. Network requests only load icon search results (Iconify), site favicons (`no-referrer`), and Anime wallpapers from the extension's public GitHub repository (`boreyleang/link-dashboard`). Bookmarks are read-only and never leave your browser. See the privacy policy link on this listing for full details.
 
 ★ PERMISSIONS, EXPLAINED
-• storage / unlimitedStorage — saves your dashboard and uploaded images on your device.
+• storage / unlimitedStorage — saves your dashboard, cached icons/wallpapers, and uploaded images locally (plus optional Chrome Sync).
+• tabs — reads only the active tab's title and URL when you click the toolbar button to save a link via the popup.
 • bookmarks — powers the optional bookmarks widget (read-only display of your bookmark tree).
 • alarms — schedules the optional automatic backups.
-• host permissions for api.iconify.design and api.openverse.org — power the optional icon and background-image search.
+• host permissions — api.iconify.design (icon search), api.github.com & raw.githubusercontent.com (Anime wallpaper slideshow), and google.com/s2/favicons / gstatic.com (cached site favicons).
 
 ★ FREE AND OPEN SOURCE
 Link Dashboard is MIT-licensed and the source code is available on GitHub.
@@ -122,12 +124,17 @@ The store asks you to justify each permission. Paste these verbatim into the
 
 ### storage
 ```
-Saves the user's dashboard — shortcuts, groups, settings, and notes — in the browser's local storage so it persists across sessions.
+Saves the user's dashboard — shortcuts, groups, settings, and cached icons/wallpapers — in chrome.storage.local (and optionally syncs lightweight shortcuts/settings via chrome.storage.sync when Chrome Sync is enabled).
 ```
 
 ### unlimitedStorage
 ```
-Allows uploaded tile icons and background images (stored as data URLs) to exceed the default local-storage quota. All data stays on the user's device; nothing is uploaded to a server.
+Allows uploaded tile icons, background images, and cached shortcut icons (stored as data URLs) to exceed the default local-storage quota. All image data stays on the user's device; nothing is uploaded to any developer server.
+```
+
+### tabs
+```
+Used only when the user clicks the extension's toolbar icon to open the "Save link to Dashboard" popup, reading the active tab's title and URL to pre-fill the shortcut form. Only the active tab is read on demand; no browsing history is collected or transmitted.
 ```
 
 ### bookmarks
@@ -145,9 +152,14 @@ Schedules the optional automatic backup of the user's local dashboard state on a
 Powers the optional icon search when the user is editing a shortcut and chooses to search free icons. Only the icon name or search term is sent; no user identifiers or dashboard data are sent.
 ```
 
-### host permission — https://api.openverse.org/*
+### host permissions — https://api.github.com/* and https://raw.githubusercontent.com/*
 ```
-Powers the optional background-image search, which looks up free Creative Commons / public-domain photos the user can set as a wallpaper. Only the image search query is sent; no user identifiers or dashboard data are sent.
+Fetches the public anime wallpaper index and images from the extension's public GitHub repository (boreyleang/link-dashboard) to render the New Tab Anime background slideshow. No user data or credentials are sent.
+```
+
+### host permissions — https://www.google.com/s2/favicons* and https://*.gstatic.com/*
+```
+Loads and caches website favicons locally for dashboard shortcut tiles using referrerPolicy="no-referrer" and no credentials.
 ```
 
 ---
@@ -162,7 +174,7 @@ your extension collects/uses. For Link Dashboard the answers are:
 - Location — **No**
 - Web history — **No** (the "Recent" bar records only the user's own dashboard shortcut clicks, stored locally; it never reads `chrome.history`)
 - User activity on websites — **No**
-- Website content — Yes, but only **fetched, not stored**: icon search results and background-image search results are shown transiently; the user's chosen icon/image is embedded into local storage as the user requested.
+- Website content — **No** (the extension only loads public Iconify icons, public GitHub anime wallpapers, and `no-referrer` site favicons into the user's own local dashboard; no webpage content is collected or sent to any developer server)
 - Financial & payment info — **No**
 - Personal credentials — **No**
 
@@ -201,11 +213,11 @@ The store requires between 1 and 5 screenshots at **1280×800** (or 640×400, bu
 
 ### Suggested shots (in order)
 
-1. **Default dashboard** — the starter shortcuts with the dark theme, clock, and command-palette hint visible. Show users what they get out of the box.
+1. **Default dashboard** — the starter shortcuts in flat layout with the random Anime wallpaper slideshow, clock, and command-palette hint visible. Show users what they get out of the box.
 2. **Editing a shortcut** — the edit form open with the icon search popover showing results from Iconify, plus the color picker.
-3. **Groups & colors** — a populated dashboard with multiple groups visible, each group row showing its accent color and emoji.
-4. **Customize panel** — the Customize sheet open showing background image, tile size, columns, and label toggles.
-5. **Bookmarks widgets** — the optional bookmarks tree shown expanded in a corner of the dashboard.
+3. **Groups & colors** — a populated dashboard with groups visible (`grid` or `tabs`), each group showing its accent color and emoji.
+4. **Customize panel** — the Customize sheet open showing the Anime background series picker, playback interval, tile size, gradients, and layout toggles.
+5. **Bookmarks & widgets** — the optional bookmarks tree, notes, or recent bar shown on the dashboard.
 
 Save them as `store/screenshot-1.png` … `store/screenshot-5.png` in your repo
 (or a local folder outside the repo — these don't need to ship with the extension).
