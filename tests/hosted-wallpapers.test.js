@@ -6,6 +6,7 @@ import {
   DEFAULT_HOSTED_PATH,
   HOSTED_CACHE_TTL_MS,
   isImageFilename,
+  parseHostedImageFilename,
   categoryFromRelativePath,
   formatHostedSegmentLabel,
   getHostedSlideLabel,
@@ -306,6 +307,70 @@ describe('createHostedSlideshowStore', () => {
         '  └ Naruto · 1',
         '  └ One Piece · 2',
         'Minimal · 1',
+      ],
+    );
+  });
+
+  it('splits flat [anime_name]__[image_name] files inside wallpapers/anime/ by double underscore', async () => {
+    const parsed = parseHostedImageFilename('one_piece__luffy_standing_on_sunny.jpg');
+    assert.equal(parsed.seriesSlug, 'one_piece');
+    assert.equal(parsed.photoSlug, 'luffy_standing_on_sunny');
+    assert.equal(parsed.title, 'Luffy Standing On Sunny');
+
+    assert.equal(
+      categoryFromRelativePath('anime/one_piece__luffy_standing_on_sunny.jpg'),
+      'anime/one_piece',
+    );
+    assert.equal(
+      categoryFromRelativePath('wallpapers/anime/naruto__hokage_rock.jpg', 'wallpapers'),
+      'anime/naruto',
+    );
+
+    const mockFlatFetch = async (url) => {
+      if (url.includes('index.json')) {
+        return {
+          ok: true,
+          async json() {
+            return {
+              images: [
+                'anime/one_piece__luffy_standing_on_sunny.jpg',
+                'anime/one_piece__zoro_wano_sakura.png',
+                'anime/naruto__hokage_rock_sunset.jpg',
+                'nature/mount_fuji.jpg',
+              ],
+            };
+          },
+        };
+      }
+      return { ok: false, status: 404, async json() { return {}; } };
+    };
+
+    const store = createHostedSlideshowStore({
+      storage: createMemoryStorage(),
+      fetchImpl: mockFlatFetch,
+    });
+    await store.load();
+
+    const source = { repo: 'boreyleang/link-dashboard', branch: 'main', path: 'wallpapers' };
+    const slides = await store.ensureSlides(source);
+    assert.equal(slides.length, 4);
+    assert.equal(slides[0].category, 'anime/one_piece');
+    assert.equal(slides[0].title, 'Luffy Standing On Sunny');
+    assert.equal(slides[2].category, 'anime/naruto');
+    assert.equal(slides[3].category, 'nature');
+    assert.equal(slides[3].title, 'Mount Fuji');
+
+    assert.equal(store.getVisibleSlides('anime').length, 3);
+    assert.equal(store.getVisibleSlides('anime/one_piece').length, 2);
+    assert.equal(store.getVisibleSlides('anime/naruto').length, 1);
+
+    assert.deepEqual(
+      store.getCategoryOptions().map((o) => o.displayLabel),
+      [
+        'Anime (all) · 3',
+        '  └ Naruto · 1',
+        '  └ One Piece · 2',
+        'Nature · 1',
       ],
     );
   });

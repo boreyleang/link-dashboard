@@ -90,7 +90,8 @@ export function createSlideshowModel(ctx) {
             ? foundIdx
             : ((hostedSlideshowStore.getData().index % Math.max(1, total)) + Math.max(1, total)) % Math.max(1, total);
           const label = getHostedSlideLabel(slide);
-          const title = slide.category ? `${slide.category} / ${slide.name}` : (slide.name || label);
+          const detail = slide.title || slide.name || label;
+          const title = slide.category ? `${label} — ${detail}` : detail;
           return { icon: '🖼️', label, idx, total, title };
         },
       };

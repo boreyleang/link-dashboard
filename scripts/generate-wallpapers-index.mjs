@@ -3,18 +3,17 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  isImageFilename,
+  categoryFromRelativePath,
+  parseHostedImageFilename,
+} from '../lib/hosted-wallpapers.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 const WALLPAPERS_DIR = path.join(ROOT_DIR, 'wallpapers');
 const INDEX_FILE = path.join(WALLPAPERS_DIR, 'index.json');
-
-const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif', '.gif']);
-
-function isImageFile(filename) {
-  return IMAGE_EXTENSIONS.has(path.extname(filename).toLowerCase());
-}
 
 function toPosixPath(value) {
   return value.split(path.sep).join('/');
@@ -37,16 +36,16 @@ async function walkWallpapers(dir, relDir = '') {
       continue;
     }
 
-    if (!entry.isFile() || !isImageFile(entry.name)) continue;
+    if (!entry.isFile() || !isImageFilename(entry.name)) continue;
 
     const posixRel = toPosixPath(relPath);
-    const parts = posixRel.split('/');
-    const category = parts.length > 1 ? parts.slice(0, -1).join('/') : '';
+    const { title } = parseHostedImageFilename(entry.name);
 
     results.push({
       name: entry.name,
+      title,
       path: posixRel,
-      category,
+      category: categoryFromRelativePath(posixRel),
     });
   }
 
