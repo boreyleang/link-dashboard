@@ -171,7 +171,7 @@ Architecture: pure logic in `lib/`, shared state/DOM in `newtab/core/`, UI featu
 |--|--|
 | **Listing** | [chromewebstore.google.com/…/bmgokniifobafhddjkkbafddmfhnhamf](https://chromewebstore.google.com/detail/bmgokniifobafhddjkkbafddmfhnhamf) |
 | **Category** | Productivity |
-| **Version** | See store listing (source: `1.5.0`) |
+| **Version** | See store listing (source: `1.6.0`) |
 
 Store copy, permission justifications, and screenshot guidance live in [STORE_LISTING.md](STORE_LISTING.md).
 
