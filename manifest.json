@@ -6,11 +6,14 @@
   "chrome_url_overrides": {
     "newtab": "newtab/index.html"
   },
-  "permissions": ["storage", "unlimitedStorage", "bookmarks", "alarms", "tabs", "geolocation"],
+  "permissions": ["storage", "unlimitedStorage", "bookmarks", "alarms", "tabs"],
   "host_permissions": [
     "https://api.iconify.design/*",
     "https://api.openverse.org/*",
-    "https://api.bigdatacloud.net/*",
+    "https://wallhaven.cc/*",
+    "https://graphql.anilist.co/*",
+    "https://api.github.com/*",
+    "https://raw.githubusercontent.com/*",
     "https://www.google.com/s2/favicons*",
     "https://*.gstatic.com/*"
   ],

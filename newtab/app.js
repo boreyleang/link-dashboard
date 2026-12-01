@@ -11,7 +11,8 @@
  */
 import { StateService } from './core/state.js';
 import { imageCache } from '../lib/image-cache.js';
-import { slideshowStore } from '../lib/slideshow.js';
+import { animeSlideshowStore } from '../lib/anime-wallpapers.js';
+import { hostedSlideshowStore } from '../lib/hosted-wallpapers.js';
 import { createToastModel } from './ui/toast.js';
 import { createClockModel } from './ui/clock.js';
 import { createThemeModel } from './ui/theme.js';
@@ -132,12 +133,26 @@ const els = {
   bgUploadDrop: document.getElementById('bg-upload-drop'),
   bgUploadStatus: document.getElementById('bg-upload-status'),
   btnClearBg: document.getElementById('btn-clear-bg'),
-  settingBgCity: document.getElementById('setting-bg-city'),
-  btnDetectCity: document.getElementById('btn-detect-city'),
-  settingBgSlideshowInterval: document.getElementById('setting-bg-slideshow-interval'),
-  btnRefreshCitySlides: document.getElementById('btn-refresh-city-slides'),
-  btnNextCitySlide: document.getElementById('btn-next-city-slide'),
-  bgCityStatus: document.getElementById('bg-city-status'),
+  settingBgAnime: document.getElementById('setting-bg-anime'),
+  bgAnimeCustomWrap: document.getElementById('bg-anime-custom-wrap'),
+  settingBgAnimeCustom: document.getElementById('setting-bg-anime-custom'),
+  btnSearchAnimeSlides: document.getElementById('btn-search-anime-slides'),
+  bgAnimeIntervalRow: document.getElementById('bg-anime-interval-row'),
+  settingBgAnimeInterval: document.getElementById('setting-bg-anime-interval'),
+  bgAnimeIntervalChips: document.getElementById('bg-anime-interval-chips'),
+  btnRefreshAnimeSlides: document.getElementById('btn-refresh-anime-slides'),
+  btnNextAnimeSlide: document.getElementById('btn-next-anime-slide'),
+  bgAnimeStatus: document.getElementById('bg-anime-status'),
+  settingBgHostedRepo: document.getElementById('setting-bg-hosted-repo'),
+  settingBgHostedBranch: document.getElementById('setting-bg-hosted-branch'),
+  settingBgHostedPath: document.getElementById('setting-bg-hosted-path'),
+  settingBgHostedCategory: document.getElementById('setting-bg-hosted-category'),
+  bgHostedIntervalRow: document.getElementById('bg-hosted-interval-row'),
+  settingBgHostedInterval: document.getElementById('setting-bg-hosted-interval'),
+  bgHostedIntervalChips: document.getElementById('bg-hosted-interval-chips'),
+  btnRefreshHostedSlides: document.getElementById('btn-refresh-hosted-slides'),
+  btnNextHostedSlide: document.getElementById('btn-next-hosted-slide'),
+  bgHostedStatus: document.getElementById('bg-hosted-status'),
   slideshowPill: document.getElementById('slideshow-pill'),
   slideshowPillCity: document.getElementById('slideshow-pill-city'),
   slideshowPillCount: document.getElementById('slideshow-pill-count'),
@@ -239,7 +254,12 @@ async function init() {
   }
 
   const state = new StateService();
-  await Promise.all([state.load(), imageCache.load(), slideshowStore.load()]);
+  await Promise.all([
+    state.load(),
+    imageCache.load(),
+    animeSlideshowStore.load(),
+    hostedSlideshowStore.load(),
+  ]);
   ctx.state = state;
 
   // Leaf / shared services (no sibling dependencies)

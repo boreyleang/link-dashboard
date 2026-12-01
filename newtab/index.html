@@ -621,11 +621,21 @@
                 type="button"
                 class="icon-mode-tab"
                 role="tab"
-                data-bg-mode="city"
+                data-bg-mode="anime"
                 aria-selected="false"
-                aria-controls="bg-panel-city"
+                aria-controls="bg-panel-anime"
               >
-                City slideshow
+                Anime
+              </button>
+              <button
+                type="button"
+                class="icon-mode-tab"
+                role="tab"
+                data-bg-mode="hosted"
+                aria-selected="false"
+                aria-controls="bg-panel-hosted"
+              >
+                My GitHub
               </button>
             </div>
 
@@ -657,41 +667,163 @@
               </button>
             </div>
 
-            <div class="icon-mode-panel" id="bg-panel-city" data-bg-panel="city" role="tabpanel" hidden>
-              <div class="field">
-                <span>City for auto background slideshow</span>
+            <div class="icon-mode-panel" id="bg-panel-anime" data-bg-panel="anime" role="tabpanel" hidden>
+              <label class="field">
+                <span>Top anime</span>
+                <select id="setting-bg-anime" class="backup-select">
+                  <option value="random">🎲 Random (Top Anime)</option>
+                </select>
+              </label>
+
+              <div class="field" id="bg-anime-custom-wrap" hidden>
+                <span>Custom anime title</span>
                 <div class="icon-search-row">
                   <input
                     type="text"
-                    id="setting-bg-city"
-                    placeholder="e.g. Phnom Penh, Tokyo, Paris…"
+                    id="setting-bg-anime-custom"
+                    placeholder="Type anime title (e.g. Solo Leveling)…"
                     autocomplete="off"
                   />
-                  <button type="button" class="btn btn-primary btn-sm" id="btn-detect-city">
-                    📍 Allow location
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-search-anime-slides">
+                    Load
                   </button>
                 </div>
               </div>
-              <label class="field">
-                <span>Change photo every</span>
-                <select id="setting-bg-slideshow-interval" class="backup-select">
-                  <option value="newtab">Every new tab</option>
-                  <option value="1m">Every 1 minute</option>
-                  <option value="5m" selected>Every 5 minutes</option>
-                  <option value="15m">Every 15 minutes</option>
-                  <option value="1h">Every 1 hour</option>
-                </select>
-              </label>
+
+              <fieldset class="field">
+                <legend>Display mode</legend>
+                <div class="segmented" role="radiogroup" aria-label="Anime background mode">
+                  <label class="segment">
+                    <input type="radio" name="bg-anime-playback" value="fixed" />
+                    <span>Fixed image</span>
+                  </label>
+                  <label class="segment">
+                    <input type="radio" name="bg-anime-playback" value="slideshow" checked />
+                    <span>Auto slideshow</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div class="field" id="bg-anime-interval-row">
+                <label class="field field-inline">
+                  <span>Change image every <em>(seconds)</em></span>
+                  <input
+                    type="number"
+                    id="setting-bg-anime-interval"
+                    class="anime-seconds-input"
+                    min="3"
+                    max="3600"
+                    step="1"
+                    value="15"
+                  />
+                </label>
+                <div class="chip-row" id="bg-anime-interval-chips" aria-label="Quick intervals">
+                  <button type="button" class="chip" data-anime-sec="5">5s</button>
+                  <button type="button" class="chip" data-anime-sec="10">10s</button>
+                  <button type="button" class="chip" data-anime-sec="15">15s</button>
+                  <button type="button" class="chip" data-anime-sec="30">30s</button>
+                  <button type="button" class="chip" data-anime-sec="60">60s</button>
+                </div>
+              </div>
+
               <div class="icon-cache-settings-actions">
-                <button type="button" class="btn btn-ghost btn-sm" id="btn-refresh-city-slides">
-                  🔄 Load city photos
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-refresh-anime-slides">
+                  🔄 Refresh images
                 </button>
-                <button type="button" class="btn btn-ghost btn-sm" id="btn-next-city-slide">
-                  ⏭ Next photo
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-next-anime-slide">
+                  ⏭ Next image
                 </button>
               </div>
-              <p class="panel-help" id="bg-city-status">
-                Allow location to detect your city automatically, or type any city name.
+              <p class="panel-help" id="bg-anime-status">
+                Pick a top anime or Random, then choose Fixed image or Auto slideshow.
+              </p>
+            </div>
+
+            <div class="icon-mode-panel" id="bg-panel-hosted" data-bg-panel="hosted" role="tabpanel" hidden>
+              <label class="field">
+                <span>GitHub repository <em>(owner/repo or JSON URL)</em></span>
+                <input
+                  type="text"
+                  id="setting-bg-hosted-repo"
+                  placeholder="boreyleang/link-dashboard"
+                  autocomplete="off"
+                />
+              </label>
+
+              <div class="field-row-2">
+                <label class="field">
+                  <span>Branch</span>
+                  <input
+                    type="text"
+                    id="setting-bg-hosted-branch"
+                    placeholder="main"
+                    autocomplete="off"
+                  />
+                </label>
+                <label class="field">
+                  <span>Folder</span>
+                  <input
+                    type="text"
+                    id="setting-bg-hosted-path"
+                    placeholder="wallpapers"
+                    autocomplete="off"
+                  />
+                </label>
+              </div>
+
+              <label class="field">
+                <span>Category folder</span>
+                <select id="setting-bg-hosted-category" class="backup-select">
+                  <option value="all">All categories</option>
+                </select>
+              </label>
+
+              <fieldset class="field">
+                <legend>Display mode</legend>
+                <div class="segmented" role="radiogroup" aria-label="Hosted background mode">
+                  <label class="segment">
+                    <input type="radio" name="bg-hosted-playback" value="fixed" />
+                    <span>Fixed image</span>
+                  </label>
+                  <label class="segment">
+                    <input type="radio" name="bg-hosted-playback" value="slideshow" checked />
+                    <span>Auto slideshow</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div class="field" id="bg-hosted-interval-row">
+                <label class="field field-inline">
+                  <span>Change image every <em>(seconds)</em></span>
+                  <input
+                    type="number"
+                    id="setting-bg-hosted-interval"
+                    class="anime-seconds-input"
+                    min="3"
+                    max="3600"
+                    step="1"
+                    value="15"
+                  />
+                </label>
+                <div class="chip-row" id="bg-hosted-interval-chips" aria-label="Quick intervals">
+                  <button type="button" class="chip" data-hosted-sec="5">5s</button>
+                  <button type="button" class="chip" data-hosted-sec="10">10s</button>
+                  <button type="button" class="chip" data-hosted-sec="15">15s</button>
+                  <button type="button" class="chip" data-hosted-sec="30">30s</button>
+                  <button type="button" class="chip" data-hosted-sec="60">60s</button>
+                </div>
+              </div>
+
+              <div class="icon-cache-settings-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-refresh-hosted-slides">
+                  🔄 Sync from GitHub
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-next-hosted-slide">
+                  ⏭ Next image
+                </button>
+              </div>
+              <p class="panel-help" id="bg-hosted-status">
+                Add images to wallpapers/ and push to GitHub, then click Sync from GitHub.
               </p>
             </div>
 
@@ -699,24 +831,6 @@
               <span class="preview-label">Background preview</span>
               <div class="bg-preview" id="bg-preview" aria-hidden="true"></div>
             </div>
-
-            <fieldset class="field" id="bg-mask-field">
-              <legend>Background mask <em>(improves text clarity over photos)</em></legend>
-              <div class="segmented" role="radiogroup" aria-label="Background mask">
-                <label class="segment">
-                  <input type="radio" name="bg-mask" value="soft" />
-                  <span>Soft</span>
-                </label>
-                <label class="segment">
-                  <input type="radio" name="bg-mask" value="balanced" checked />
-                  <span>Balanced</span>
-                </label>
-                <label class="segment">
-                  <input type="radio" name="bg-mask" value="strong" />
-                  <span>Strong</span>
-                </label>
-              </div>
-            </fieldset>
           </section>
 
           <fieldset class="field">
@@ -832,7 +946,7 @@
     <div class="slideshow-pill" id="slideshow-pill" hidden>
       <span class="slideshow-pill-city" id="slideshow-pill-city"></span>
       <span class="slideshow-pill-count" id="slideshow-pill-count"></span>
-      <button type="button" class="slideshow-pill-next" id="btn-slideshow-pill-next" title="Next city photo" aria-label="Next city photo">⏭</button>
+      <button type="button" class="slideshow-pill-next" id="btn-slideshow-pill-next" title="Next anime wallpaper" aria-label="Next anime wallpaper">⏭</button>
     </div>
 
     <!-- Command palette -->
