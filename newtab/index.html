@@ -627,16 +627,6 @@
               >
                 Anime
               </button>
-              <button
-                type="button"
-                class="icon-mode-tab"
-                role="tab"
-                data-bg-mode="hosted"
-                aria-selected="false"
-                aria-controls="bg-panel-hosted"
-              >
-                My GitHub
-              </button>
             </div>
 
             <div class="icon-mode-panel is-active" id="bg-panel-none" data-bg-panel="none" role="tabpanel">
@@ -669,118 +659,15 @@
 
             <div class="icon-mode-panel" id="bg-panel-anime" data-bg-panel="anime" role="tabpanel" hidden>
               <label class="field">
-                <span>Top anime</span>
-                <select id="setting-bg-anime" class="backup-select">
-                  <option value="random">🎲 Random (Top Anime)</option>
+                <span>Anime series</span>
+                <select id="setting-bg-hosted-category" class="backup-select">
+                  <option value="all">All anime</option>
                 </select>
               </label>
-
-              <div class="field" id="bg-anime-custom-wrap" hidden>
-                <span>Custom anime title</span>
-                <div class="icon-search-row">
-                  <input
-                    type="text"
-                    id="setting-bg-anime-custom"
-                    placeholder="Type anime title (e.g. Solo Leveling)…"
-                    autocomplete="off"
-                  />
-                  <button type="button" class="btn btn-primary btn-sm" id="btn-search-anime-slides">
-                    Load
-                  </button>
-                </div>
-              </div>
 
               <fieldset class="field">
                 <legend>Display mode</legend>
                 <div class="segmented" role="radiogroup" aria-label="Anime background mode">
-                  <label class="segment">
-                    <input type="radio" name="bg-anime-playback" value="fixed" />
-                    <span>Fixed image</span>
-                  </label>
-                  <label class="segment">
-                    <input type="radio" name="bg-anime-playback" value="slideshow" checked />
-                    <span>Auto slideshow</span>
-                  </label>
-                </div>
-              </fieldset>
-
-              <div class="field" id="bg-anime-interval-row">
-                <label class="field field-inline">
-                  <span>Change image every <em>(seconds)</em></span>
-                  <input
-                    type="number"
-                    id="setting-bg-anime-interval"
-                    class="anime-seconds-input"
-                    min="3"
-                    max="3600"
-                    step="1"
-                    value="15"
-                  />
-                </label>
-                <div class="chip-row" id="bg-anime-interval-chips" aria-label="Quick intervals">
-                  <button type="button" class="chip" data-anime-sec="5">5s</button>
-                  <button type="button" class="chip" data-anime-sec="10">10s</button>
-                  <button type="button" class="chip" data-anime-sec="15">15s</button>
-                  <button type="button" class="chip" data-anime-sec="30">30s</button>
-                  <button type="button" class="chip" data-anime-sec="60">60s</button>
-                </div>
-              </div>
-
-              <div class="icon-cache-settings-actions">
-                <button type="button" class="btn btn-ghost btn-sm" id="btn-refresh-anime-slides">
-                  🔄 Refresh images
-                </button>
-                <button type="button" class="btn btn-ghost btn-sm" id="btn-next-anime-slide">
-                  ⏭ Next image
-                </button>
-              </div>
-              <p class="panel-help" id="bg-anime-status">
-                Pick a top anime or Random, then choose Fixed image or Auto slideshow.
-              </p>
-            </div>
-
-            <div class="icon-mode-panel" id="bg-panel-hosted" data-bg-panel="hosted" role="tabpanel" hidden>
-              <label class="field">
-                <span>GitHub repository <em>(owner/repo or JSON URL)</em></span>
-                <input
-                  type="text"
-                  id="setting-bg-hosted-repo"
-                  placeholder="boreyleang/link-dashboard"
-                  autocomplete="off"
-                />
-              </label>
-
-              <div class="field-row-2">
-                <label class="field">
-                  <span>Branch</span>
-                  <input
-                    type="text"
-                    id="setting-bg-hosted-branch"
-                    placeholder="main"
-                    autocomplete="off"
-                  />
-                </label>
-                <label class="field">
-                  <span>Folder</span>
-                  <input
-                    type="text"
-                    id="setting-bg-hosted-path"
-                    placeholder="wallpapers"
-                    autocomplete="off"
-                  />
-                </label>
-              </div>
-
-              <label class="field">
-                <span>Category folder</span>
-                <select id="setting-bg-hosted-category" class="backup-select">
-                  <option value="all">All categories</option>
-                </select>
-              </label>
-
-              <fieldset class="field">
-                <legend>Display mode</legend>
-                <div class="segmented" role="radiogroup" aria-label="Hosted background mode">
                   <label class="segment">
                     <input type="radio" name="bg-hosted-playback" value="fixed" />
                     <span>Fixed image</span>
@@ -823,7 +710,7 @@
                 </button>
               </div>
               <p class="panel-help" id="bg-hosted-status">
-                Add images to wallpapers/ and push to GitHub, then click Sync from GitHub.
+                Loaded from your GitHub wallpapers repository.
               </p>
             </div>
 

@@ -54,7 +54,7 @@ export function createDragDropModel(ctx) {
     const fromItem = state.getShortcuts().find((s) => s.id === dragId);
     if (!fromItem) return;
 
-    const flat = (state.getSettings().groupDisplay || 'grid') === 'flat';
+    const flat = (state.getSettings().groupDisplay || 'flat') === 'flat';
     let toGroup = fromItem.group || '';
     let anchorId = null;
     let dropAfter = false;

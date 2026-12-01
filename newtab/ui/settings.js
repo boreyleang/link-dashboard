@@ -7,13 +7,8 @@ import { createBackup } from '../../lib/backup.js';
 import { syncClient } from '../../lib/sync.js';
 import { formatBytes } from '../../lib/image-cache.js';
 import {
-  TOP_ANIME_DEFAULTS,
-  normalizeSlideshowSeconds,
-} from '../../lib/anime-wallpapers.js';
-import {
   DEFAULT_HOSTED_REPO,
-  DEFAULT_HOSTED_BRANCH,
-  DEFAULT_HOSTED_PATH,
+  normalizeSlideshowSeconds,
 } from '../../lib/hosted-wallpapers.js';
 import { resolveBackgroundMode } from './slideshow.js';
 import {
@@ -27,7 +22,7 @@ import {
 } from '../../lib/theme.js';
 import { toColorInput, setActiveTab } from '../core/dom.js';
 
-const BG_MODES = new Set(['none', 'url', 'upload', 'anime', 'hosted']);
+const BG_MODES = new Set(['none', 'url', 'upload', 'anime']);
 
 export function createSettingsModel(ctx) {
   const { els, state, grid, toast, bookmarks } = ctx;
@@ -90,11 +85,10 @@ export function createSettingsModel(ctx) {
     const bg = normalizeHex(settings.backgroundColor) || BG_DARK;
     const gradientSetting = settings.backgroundGradient || 'auto';
     const activeBgMode = resolveBackgroundMode(settings);
-    const isSlideshowMode = activeBgMode === 'anime' || activeBgMode === 'hosted';
-    const hasPhoto = isSlideshowMode || Boolean(settings.backgroundImage);
+    const hasPhoto = activeBgMode === 'anime' || Boolean(settings.backgroundImage);
     applyContrastFromBackground(bg, gradientSetting, hasPhoto);
-    if (isSlideshowMode) {
-      const currentSlide = ctx.slideshow?.getCurrentSlide?.(activeBgMode);
+    if (activeBgMode === 'anime') {
+      const currentSlide = ctx.slideshow?.getCurrentSlide?.();
       if (currentSlide?.url) {
         document.documentElement.style.setProperty(
           '--bg-image',
@@ -114,7 +108,7 @@ export function createSettingsModel(ctx) {
     }
     els.app.dataset.tileSize = settings.tileSize || 'medium';
     els.app.dataset.showLabels = String(settings.showLabels !== false);
-    els.app.dataset.groupDisplay = settings.groupDisplay || 'grid';
+    els.app.dataset.groupDisplay = settings.groupDisplay || 'flat';
     els.app.dataset.showBookmarks = String(Boolean(settings.showBookmarks));
 
     const columns = Number(settings.columns) || 0;
@@ -140,40 +134,10 @@ export function createSettingsModel(ctx) {
     if (divNB) divNB.hidden = !(showNotes && showBookmarks) && !(showRecent && !showNotes && showBookmarks);
   }
 
-  function getSelectedAnimeSelection() {
-    if (!els.settingBgAnime) return 'random';
-    if (els.settingBgAnime.value === '__custom__') {
-      return els.settingBgAnimeCustom?.value.trim() || 'random';
-    }
-    return els.settingBgAnime.value || 'random';
-  }
-
-  function syncPlaybackIntervalRow(radioName, rowEl) {
-    if (!rowEl) return;
-    const playback = els.settingsForm.querySelector(`input[name="${radioName}"]:checked`)?.value || 'slideshow';
-    rowEl.hidden = playback === 'fixed';
-  }
-
-  function setPlaybackRadios(radioName, value) {
-    const playback = value === 'fixed' ? 'fixed' : 'slideshow';
-    for (const input of els.settingsForm.querySelectorAll(`input[name="${radioName}"]`)) {
-      input.checked = input.value === playback;
-    }
-  }
-
-  function syncAnimeControls() {
-    if (els.bgAnimeCustomWrap && els.settingBgAnime) {
-      els.bgAnimeCustomWrap.hidden = els.settingBgAnime.value !== '__custom__';
-    }
-    syncPlaybackIntervalRow('bg-anime-playback', els.bgAnimeIntervalRow);
-  }
-
-  function getHostedSourceValues() {
-    return {
-      repo: els.settingBgHostedRepo?.value.trim() || DEFAULT_HOSTED_REPO,
-      branch: els.settingBgHostedBranch?.value.trim() || DEFAULT_HOSTED_BRANCH,
-      path: els.settingBgHostedPath?.value.trim() || DEFAULT_HOSTED_PATH,
-    };
+  function syncHostedControls() {
+    if (!els.bgHostedIntervalRow) return;
+    const playback = els.settingsForm.querySelector('input[name="bg-hosted-playback"]:checked')?.value || 'slideshow';
+    els.bgHostedIntervalRow.hidden = playback === 'fixed';
   }
 
   function renderHostedCategoryOptions(categories = [], selectedValue = 'all') {
@@ -190,7 +154,7 @@ export function createSettingsModel(ctx) {
 
     const allOpt = document.createElement('option');
     allOpt.value = 'all';
-    allOpt.textContent = 'All categories';
+    allOpt.textContent = 'All anime';
     els.settingBgHostedCategory.appendChild(allOpt);
 
     const validValues = new Set();
@@ -206,45 +170,6 @@ export function createSettingsModel(ctx) {
     els.settingBgHostedCategory.value = clean === 'all' || validValues.has(clean) ? clean : 'all';
   }
 
-  function syncHostedControls() {
-    syncPlaybackIntervalRow('bg-hosted-playback', els.bgHostedIntervalRow);
-  }
-
-  function renderAnimeSelectOptions(titles, selectedValue = 'random') {
-    if (!els.settingBgAnime) return;
-    const list = Array.isArray(titles) && titles.length ? titles : TOP_ANIME_DEFAULTS;
-    els.settingBgAnime.innerHTML = '';
-
-    const randomOpt = document.createElement('option');
-    randomOpt.value = 'random';
-    randomOpt.textContent = '🎲 Random (Top Anime)';
-    els.settingBgAnime.appendChild(randomOpt);
-
-    for (const title of list) {
-      const opt = document.createElement('option');
-      opt.value = title;
-      opt.textContent = title;
-      els.settingBgAnime.appendChild(opt);
-    }
-
-    const customOpt = document.createElement('option');
-    customOpt.value = '__custom__';
-    customOpt.textContent = '🔍 Custom anime title…';
-    els.settingBgAnime.appendChild(customOpt);
-
-    const clean = String(selectedValue || 'random').trim() || 'random';
-    if (clean.toLowerCase() === 'random') {
-      els.settingBgAnime.value = 'random';
-    } else if (list.some((t) => t.toLowerCase() === clean.toLowerCase())) {
-      const match = list.find((t) => t.toLowerCase() === clean.toLowerCase());
-      els.settingBgAnime.value = match;
-    } else {
-      els.settingBgAnime.value = '__custom__';
-      if (els.settingBgAnimeCustom) els.settingBgAnimeCustom.value = clean;
-    }
-    syncAnimeControls();
-  }
-
   function setBgMode(mode, { fromUser = false } = {}) {
     bgMode = BG_MODES.has(mode) ? mode : 'none';
     setActiveTab('[data-bg-mode]', '.bg-picker [data-bg-panel]', 'bgPanel', bgMode);
@@ -257,12 +182,7 @@ export function createSettingsModel(ctx) {
     } else if (bgMode === 'url') {
       els.settingBgImage.value = els.settingBgImageUrl.value.trim();
     } else if (bgMode === 'anime' && fromUser) {
-      const selection = getSelectedAnimeSelection();
-      if (!ctx.slideshow?.getSlideCount?.('anime')) {
-        loadAnimeWallpapersForSelection(selection, { force: false });
-      }
-    } else if (bgMode === 'hosted' && fromUser) {
-      if (!ctx.slideshow?.getSlideCount?.('hosted')) {
+      if (!ctx.slideshow?.getSlideCount?.('all')) {
         loadHostedWallpapers({ force: false });
       }
     }
@@ -271,13 +191,12 @@ export function createSettingsModel(ctx) {
 
   async function loadHostedWallpapers({ force = false } = {}) {
     if (!ctx.slideshow) return;
-    const source = getHostedSourceValues();
     const category = els.settingBgHostedCategory?.value || 'all';
     if (els.bgHostedStatus) {
-      els.bgHostedStatus.textContent = `Syncing wallpapers from ${source.repo}…`;
+      els.bgHostedStatus.textContent = `Syncing wallpapers from ${DEFAULT_HOSTED_REPO}…`;
     }
     try {
-      const { slides, categories } = await ctx.slideshow.loadHostedSlides(source, { force, category });
+      const { slides, categories } = await ctx.slideshow.loadHostedSlides({ force, category });
       renderHostedCategoryOptions(categories, category);
       if (!slides.length) {
         if (els.bgHostedStatus) {
@@ -287,38 +206,12 @@ export function createSettingsModel(ctx) {
         return;
       }
       if (els.bgHostedStatus) {
-        els.bgHostedStatus.textContent = `Synced ${slides.length} image${slides.length === 1 ? '' : 's'} from ${source.repo}.`;
+        els.bgHostedStatus.textContent = `Synced ${slides.length} anime wallpaper${slides.length === 1 ? '' : 's'} from ${DEFAULT_HOSTED_REPO}.`;
       }
       updateBgPreview();
     } catch (err) {
       if (els.bgHostedStatus) {
         els.bgHostedStatus.textContent = err?.message || 'Could not sync wallpapers from GitHub.';
-      }
-    }
-  }
-
-  async function loadAnimeWallpapersForSelection(selection, { force = false } = {}) {
-    const clean = String(selection || 'random').trim() || 'random';
-    if (!ctx.slideshow) return;
-    const label = clean === 'random' ? 'Top Anime (Random)' : clean;
-    if (els.bgAnimeStatus) {
-      els.bgAnimeStatus.textContent = `Loading wallpapers for ${label}…`;
-    }
-    try {
-      const { slides } = await ctx.slideshow.loadAnimeSlides(clean, { force });
-      if (!slides.length) {
-        if (els.bgAnimeStatus) {
-          els.bgAnimeStatus.textContent = `No wallpapers found for "${label}". Try Random or another title.`;
-        }
-        return;
-      }
-      if (els.bgAnimeStatus) {
-        els.bgAnimeStatus.textContent = `Loaded ${slides.length} wallpapers for ${label}.`;
-      }
-      updateBgPreview();
-    } catch (err) {
-      if (els.bgAnimeStatus) {
-        els.bgAnimeStatus.textContent = err?.message || 'Could not load anime wallpapers.';
       }
     }
   }
@@ -354,9 +247,9 @@ export function createSettingsModel(ctx) {
     const image = els.settingBgImage.value.trim();
     const color = normalizeHex(els.settingBgColor.value) || BG_DARK;
     els.bgPreview.style.backgroundColor = color;
-    if (bgMode === 'anime' || bgMode === 'hosted') {
-      const category = bgMode === 'hosted' ? (els.settingBgHostedCategory?.value || 'all') : undefined;
-      const slide = ctx.slideshow?.getCurrentSlide?.(bgMode, category);
+    if (bgMode === 'anime') {
+      const category = els.settingBgHostedCategory?.value || 'all';
+      const slide = ctx.slideshow?.getCurrentSlide?.(category);
       els.bgPreviewWrap.hidden = false;
       if (slide?.url) {
         const safe = slide.url.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
@@ -520,49 +413,26 @@ export function createSettingsModel(ctx) {
     if (els.settingSyncEnabled) {
       els.settingSyncEnabled.checked = settings.syncEnabled !== false;
     }
-    const selectedAnime = settings.backgroundAnime || 'random';
-    const initialTitles = ctx.slideshow?.getTopAnimeTitles?.() || TOP_ANIME_DEFAULTS;
-    renderAnimeSelectOptions(initialTitles, selectedAnime);
-    ctx.slideshow?.loadTopAnimeTitles?.().then((freshTitles) => {
-      if (els.settingsModal?.open) {
-        renderAnimeSelectOptions(freshTitles, getSelectedAnimeSelection());
-      }
-    });
-
-    setPlaybackRadios('bg-anime-playback', settings.backgroundAnimePlayback);
-    if (els.settingBgAnimeInterval) {
-      els.settingBgAnimeInterval.value = String(normalizeSlideshowSeconds(settings.backgroundAnimeIntervalSec));
-    }
-    syncAnimeControls();
-    if (els.bgAnimeStatus) {
-      const count = ctx.slideshow?.getSlideCount?.('anime') || 0;
-      const label = selectedAnime === 'random' ? 'Top Anime (Random)' : selectedAnime;
-      els.bgAnimeStatus.textContent = count
-        ? `Ready: ${count} wallpapers for ${label}`
-        : 'Pick a top anime or Random, then choose Fixed image or Auto slideshow.';
-    }
-
-    if (els.settingBgHostedRepo) {
-      els.settingBgHostedRepo.value = settings.backgroundHostedRepo || DEFAULT_HOSTED_REPO;
-    }
-    if (els.settingBgHostedBranch) {
-      els.settingBgHostedBranch.value = settings.backgroundHostedBranch || DEFAULT_HOSTED_BRANCH;
-    }
-    if (els.settingBgHostedPath) {
-      els.settingBgHostedPath.value = settings.backgroundHostedPath || DEFAULT_HOSTED_PATH;
-    }
     const hostedCategories = ctx.slideshow?.getHostedCategories?.() || [];
-    renderHostedCategoryOptions(hostedCategories, settings.backgroundHostedCategory || 'all');
-    setPlaybackRadios('bg-hosted-playback', settings.backgroundHostedPlayback);
+    const selectedCategory = settings.backgroundHostedCategory || 'all';
+    renderHostedCategoryOptions(hostedCategories, selectedCategory);
+    const playback = (settings.backgroundHostedPlayback || settings.backgroundAnimePlayback) === 'fixed'
+      ? 'fixed'
+      : 'slideshow';
+    for (const input of els.settingsForm.querySelectorAll('input[name="bg-hosted-playback"]')) {
+      input.checked = input.value === playback;
+    }
     if (els.settingBgHostedInterval) {
-      els.settingBgHostedInterval.value = String(normalizeSlideshowSeconds(settings.backgroundHostedIntervalSec));
+      els.settingBgHostedInterval.value = String(
+        normalizeSlideshowSeconds(settings.backgroundHostedIntervalSec ?? settings.backgroundAnimeIntervalSec),
+      );
     }
     syncHostedControls();
     if (els.bgHostedStatus) {
-      const hostedCount = ctx.slideshow?.getSlideCount?.('hosted') || 0;
+      const hostedCount = ctx.slideshow?.getSlideCount?.(selectedCategory) || 0;
       els.bgHostedStatus.textContent = hostedCount
-        ? `Ready: ${hostedCount} wallpaper${hostedCount === 1 ? '' : 's'} synced.`
-        : 'Add images to wallpapers/ and push to GitHub, then click Sync from GitHub.';
+        ? `Ready: ${hostedCount} anime wallpaper${hostedCount === 1 ? '' : 's'} synced.`
+        : 'Click Sync from GitHub to load your anime wallpapers.';
     }
 
     syncColumnsLabel();
@@ -570,8 +440,11 @@ export function createSettingsModel(ctx) {
       input.checked = input.value === (settings.tileSize || 'medium');
     }
     const mode = resolveBackgroundMode(settings);
-    if (mode === 'anime' || mode === 'hosted') {
-      setBgMode(mode);
+    if (mode === 'anime') {
+      setBgMode('anime');
+      if (!hostedCategories.length) {
+        loadHostedWallpapers({ force: false });
+      }
     } else if (!bgImage) {
       setBgMode('none');
     } else if (bgImage.startsWith('data:')) {
@@ -595,19 +468,6 @@ export function createSettingsModel(ctx) {
     if (bgMode === 'url') backgroundImage = els.settingBgImageUrl.value.trim();
     else if (bgMode === 'upload') backgroundImage = els.settingBgImage.value.trim();
 
-    const backgroundAnime = getSelectedAnimeSelection();
-    const backgroundAnimePlayback =
-      els.settingsForm.querySelector('input[name="bg-anime-playback"]:checked')?.value === 'fixed'
-        ? 'fixed'
-        : 'slideshow';
-    const backgroundAnimeIntervalSec = normalizeSlideshowSeconds(els.settingBgAnimeInterval?.value);
-    if (bgMode === 'anime' && els.settingBgAnime?.value === '__custom__' && !els.settingBgAnimeCustom?.value.trim()) {
-      toast.show('Enter an anime title or choose from Top Anime');
-      els.settingBgAnimeCustom?.focus();
-      return;
-    }
-
-    const hostedSource = getHostedSourceValues();
     const backgroundHostedCategory = els.settingBgHostedCategory?.value || 'all';
     const backgroundHostedPlayback =
       els.settingsForm.querySelector('input[name="bg-hosted-playback"]:checked')?.value === 'fixed'
@@ -625,12 +485,6 @@ export function createSettingsModel(ctx) {
       theme: palette.theme,
       backgroundMode: bgMode,
       backgroundImage,
-      backgroundAnime,
-      backgroundAnimePlayback,
-      backgroundAnimeIntervalSec,
-      backgroundHostedRepo: hostedSource.repo,
-      backgroundHostedBranch: hostedSource.branch,
-      backgroundHostedPath: hostedSource.path,
       backgroundHostedCategory,
       backgroundHostedPlayback,
       backgroundHostedIntervalSec,
@@ -647,14 +501,12 @@ export function createSettingsModel(ctx) {
     });
 
     if (bgMode === 'anime') {
-      await ctx.slideshow?.loadAnimeSlides(backgroundAnime);
-    } else if (bgMode === 'hosted') {
-      await ctx.slideshow?.loadHostedSlides(hostedSource, { category: backgroundHostedCategory });
+      await ctx.slideshow?.loadHostedSlides({ category: backgroundHostedCategory });
     }
 
     apply(state.getSettings());
     applyPanelVisibility();
-    if (bgMode === 'anime' || bgMode === 'hosted') {
+    if (bgMode === 'anime') {
       await ctx.slideshow?.start(state.getSettings());
     } else {
       ctx.slideshow?.stop();
@@ -685,11 +537,11 @@ export function createSettingsModel(ctx) {
   }
 
   function resetTheme() {
-    state.patchSettings({ theme: 'dark', backgroundColor: BG_DARK, backgroundGradient: 'auto' });
-    apply(state.getSettings());
+    state.patchSettings({ backgroundGradient: 'auto', backgroundColor: BG_DARK });
+    const { resolved } = ctx.theme.applyWithBackground('auto');
     applyPanelVisibility();
     state.persist();
-    toast.show('Theme reset to dark mode');
+    toast.show(`Theme reset to system (${resolved} mode)`);
   }
 
   function init() {
@@ -713,50 +565,6 @@ export function createSettingsModel(ctx) {
     for (const tab of document.querySelectorAll('[data-bg-mode]')) {
       tab.addEventListener('click', () => setBgMode(tab.dataset.bgMode, { fromUser: true }));
     }
-    els.settingBgAnime?.addEventListener('change', () => {
-      syncAnimeControls();
-      if (els.settingBgAnime.value !== '__custom__') {
-        loadAnimeWallpapersForSelection(getSelectedAnimeSelection(), { force: true });
-      } else {
-        els.settingBgAnimeCustom?.focus();
-      }
-    });
-    els.btnSearchAnimeSlides?.addEventListener('click', () => {
-      const custom = els.settingBgAnimeCustom?.value.trim();
-      if (!custom) {
-        toast.show('Type an anime title first');
-        els.settingBgAnimeCustom?.focus();
-        return;
-      }
-      loadAnimeWallpapersForSelection(custom, { force: true });
-    });
-    els.settingBgAnimeCustom?.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        els.btnSearchAnimeSlides?.click();
-      }
-    });
-    for (const input of els.settingsForm.querySelectorAll('input[name="bg-anime-playback"]')) {
-      input.addEventListener('change', syncAnimeControls);
-    }
-    els.bgAnimeIntervalChips?.addEventListener('click', (event) => {
-      const chip = event.target.closest('[data-anime-sec]');
-      if (!chip || !els.settingBgAnimeInterval) return;
-      els.settingBgAnimeInterval.value = chip.dataset.animeSec;
-    });
-    els.btnRefreshAnimeSlides?.addEventListener('click', () => {
-      loadAnimeWallpapersForSelection(getSelectedAnimeSelection(), { force: true });
-    });
-    els.btnNextAnimeSlide?.addEventListener('click', async () => {
-      const selection = getSelectedAnimeSelection();
-      if (!ctx.slideshow?.getSlideCount('anime')) {
-        await loadAnimeWallpapersForSelection(selection, { force: true });
-      }
-      await ctx.slideshow?.loadAnimeSlides(selection);
-      await ctx.slideshow?.advanceSlide?.('anime');
-      updateBgPreview();
-    });
-
     for (const input of els.settingsForm.querySelectorAll('input[name="bg-hosted-playback"]')) {
       input.addEventListener('change', syncHostedControls);
     }
@@ -770,23 +578,15 @@ export function createSettingsModel(ctx) {
       await ctx.slideshow?.setHostedCategory?.(category);
       updateBgPreview();
     });
-    for (const input of [els.settingBgHostedRepo, els.settingBgHostedBranch, els.settingBgHostedPath]) {
-      input?.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          loadHostedWallpapers({ force: true });
-        }
-      });
-    }
     els.btnRefreshHostedSlides?.addEventListener('click', () => {
       loadHostedWallpapers({ force: true });
     });
     els.btnNextHostedSlide?.addEventListener('click', async () => {
       const category = els.settingBgHostedCategory?.value || 'all';
-      if (!ctx.slideshow?.getSlideCount('hosted', category)) {
+      if (!ctx.slideshow?.getSlideCount(category)) {
         await loadHostedWallpapers({ force: true });
       } else {
-        await ctx.slideshow?.advanceSlide?.('hosted', category);
+        await ctx.slideshow?.advanceSlide?.(category);
         updateBgPreview();
       }
     });

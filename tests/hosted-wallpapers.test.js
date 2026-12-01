@@ -5,6 +5,7 @@ import {
   DEFAULT_HOSTED_BRANCH,
   DEFAULT_HOSTED_PATH,
   HOSTED_CACHE_TTL_MS,
+  normalizeSlideshowSeconds,
   isImageFilename,
   parseHostedImageFilename,
   categoryFromRelativePath,
@@ -28,6 +29,16 @@ function createMemoryStorage() {
     },
   };
 }
+
+describe('normalizeSlideshowSeconds', () => {
+  it('clamps seconds to [3, 3600] and defaults invalid values to 15', () => {
+    assert.equal(normalizeSlideshowSeconds(10), 10);
+    assert.equal(normalizeSlideshowSeconds(1), 3);
+    assert.equal(normalizeSlideshowSeconds(99999), 3600);
+    assert.equal(normalizeSlideshowSeconds('abc'), 15);
+    assert.equal(normalizeSlideshowSeconds(0), 15);
+  });
+});
 
 describe('isImageFilename', () => {
   it('accepts common web image extensions case-insensitively and rejects others', () => {
@@ -373,5 +384,37 @@ describe('createHostedSlideshowStore', () => {
         'Nature · 1',
       ],
     );
+  });
+
+  it('supports randomStart and random non-repeating advance when cycling All anime', async () => {
+    const mockFetch = async () => ({
+      ok: true,
+      async json() {
+        return {
+          images: [
+            'one_piece__01.jpg',
+            'naruto__02.jpg',
+            'bleach__03.jpg',
+            'frieren__04.jpg',
+          ],
+        };
+      },
+    });
+
+    const store = createHostedSlideshowStore({
+      storage: createMemoryStorage(),
+      fetchImpl: mockFetch,
+    });
+    await store.load();
+
+    // rng = 0.5 of 4 -> index 2 ('bleach__03.jpg')
+    await store.ensureSlides({}, { category: 'all', randomStart: true, rng: () => 0.5 });
+    const first = store.getCurrentSlide('all');
+    assert.equal(first?.name, 'bleach__03.jpg');
+
+    // random advance with rng = 0 picks offset = 1 -> skips current and lands on index 3
+    const next = await store.advance('all', { random: true, rng: () => 0 });
+    assert.equal(next?.name, 'frieren__04.jpg');
+    assert.notEqual(next?.name, first?.name);
   });
 });

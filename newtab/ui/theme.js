@@ -9,6 +9,7 @@ import {
 } from '../../lib/theme.js';
 
 function prefersLightScheme() {
+  if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) return false;
   return Boolean(window.matchMedia?.('(prefers-color-scheme: light)').matches);
 }
 

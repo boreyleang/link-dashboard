@@ -200,6 +200,14 @@ describe('DEFAULT_SHORTCUTS (reset to defaults)', () => {
       assert.ok(meta[g].icon, `${g} must have an icon`);
     }
   });
+
+  it('DEFAULT_SETTINGS defaults to flat groups, system auto theme, and random anime slideshow', () => {
+    assert.equal(DEFAULT_SETTINGS.groupDisplay, 'flat');
+    assert.equal(DEFAULT_SETTINGS.theme, 'auto');
+    assert.equal(DEFAULT_SETTINGS.backgroundMode, 'anime');
+    assert.equal(DEFAULT_SETTINGS.backgroundHostedCategory, 'all');
+    assert.equal(DEFAULT_SETTINGS.backgroundHostedPlayback, 'slideshow');
+  });
 });
 
 describe('group metadata', () => {

@@ -46,7 +46,7 @@ export function createGridModel(ctx) {
 
   function render({ autoCache = true } = {}) {
     const settings = state.getSettings();
-    const display = settings.groupDisplay || 'grid';
+    const display = settings.groupDisplay || 'flat';
     const allShortcuts = state.getShortcuts();
 
     const visible = filterShortcuts(allShortcuts, {

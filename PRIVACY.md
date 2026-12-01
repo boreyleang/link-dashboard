@@ -16,8 +16,7 @@ All user content is stored **locally** in the browser via `chrome.storage.local`
 | Recently-visited shortcuts | `linkDashboard_recent` | The "Recent" bar |
 | Automatic backups | `linkDashboard_backups` | Local snapshots taken on the schedule you choose |
 | Cached shortcut icons | `linkDashboard_imageCache` | Locally cached favicon/icon images for fast startup |
-| Anime background slideshow cache | `linkDashboard_animeSlideshow` | Locally cached SFW anime wallpaper URLs for the optional Anime background |
-| Hosted GitHub wallpapers cache | `linkDashboard_hostedSlideshow` | Locally cached wallpaper index & URLs from your configured GitHub repo or JSON feed |
+| Anime background wallpapers cache | `linkDashboard_hostedSlideshow` | Locally cached wallpaper index & URLs from your configured GitHub repository or JSON feed |
 
 Uploaded tile icons and background images are stored as **data URLs** inside the main state, which is why the extension requests the `unlimitedStorage` permission (large images can exceed the default 5 MB `chrome.storage.local` quota).
 
@@ -37,9 +36,8 @@ The `history` permission is **not** requested. The "Recent" bar records only the
 The extension is offline-first. The only outbound requests it makes are for optional media lookups:
 
 - **Iconify** (`https://api.iconify.design/*`) — searching and embedding free icons when you pick one in the edit form. The request contains the icon name/search term you typed; no user identifiers are sent.
-- **Openverse** (`https://api.openverse.org/*`) — searching Creative Commons / public-domain background images (and fallback anime illustrations). The request contains your search query; no user identifiers are sent.
-- **AniList** (`https://graphql.anilist.co/*`) & **Wallhaven** (`https://wallhaven.cc/*`) — fetching the public Top Anime list and SFW widescreen anime wallpapers **only** when you enable the optional Anime background mode. No user identifiers are sent.
-- **GitHub Raw & API** (`https://raw.githubusercontent.com/*` & `https://api.github.com/*`) — fetching the public `index.json` manifest, directory listing, and wallpaper images from the GitHub repository you configure **only** when you enable the optional My GitHub background mode. No user identifiers or tokens are sent.
+- **Openverse** (`https://api.openverse.org/*`) — searching Creative Commons / public-domain background images. The request contains your search query; no user identifiers are sent.
+- **GitHub Raw & API** (`https://raw.githubusercontent.com/*` & `https://api.github.com/*`) — fetching the public `index.json` manifest, directory listing, and wallpaper images from the configured GitHub repository **only** when you enable the optional Anime background mode. No user identifiers or tokens are sent.
 - **Google Favicon Service** (`https://www.google.com/s2/favicons*` / `https://*.gstatic.com/*`) — loading and locally caching site favicons when no custom icon image is cached yet (sent with `referrerPolicy="no-referrer"` and no credentials). Cached images can be cleared individually or all at once from Customize or the shortcut editor.
 
 No analytics, telemetry, crash reporting, advertising, or tracking SDK is included in this extension.

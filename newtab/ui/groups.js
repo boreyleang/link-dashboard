@@ -13,7 +13,7 @@ export function createGroupsModel(ctx) {
 
   function open() {
     render();
-    const display = state.getSettings().groupDisplay || 'grid';
+    const display = state.getSettings().groupDisplay || 'flat';
     for (const input of els.groupsModal.querySelectorAll('input[name="group-display"]')) {
       input.checked = input.value === display;
       input.onchange = onGroupDisplayChange;
