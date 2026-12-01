@@ -10,6 +10,7 @@
  *   newtab/app.js   composition root (this file)
  */
 import { StateService } from './core/state.js';
+import { imageCache } from '../lib/image-cache.js';
 import { createToastModel } from './ui/toast.js';
 import { createClockModel } from './ui/clock.js';
 import { createThemeModel } from './ui/theme.js';
@@ -32,6 +33,7 @@ import { createImportExportModel } from './ui/import-export.js';
 import { createBackupModel } from './ui/backup.js';
 import { createBookmarksModel } from './ui/bookmarks.js';
 import { createKeyboardModel } from './ui/keyboard.js';
+import { createImageCacheModel } from './ui/image-cache.js';
 
 const els = {
   app: document.getElementById('app'),
@@ -109,6 +111,9 @@ const els = {
   iconResults: document.getElementById('icon-results'),
   iconSearchStatus: document.getElementById('icon-search-status'),
   freeStoresList: document.getElementById('free-stores-list'),
+  shortcutCacheRow: document.getElementById('shortcut-cache-row'),
+  shortcutCacheStatus: document.getElementById('shortcut-cache-status'),
+  btnClearShortcutCache: document.getElementById('btn-clear-shortcut-cache'),
   previewTile: document.getElementById('form-preview'),
   previewIcon: document.getElementById('preview-icon'),
   previewFallback: document.getElementById('preview-fallback'),
@@ -135,6 +140,16 @@ const els = {
   settingShowRecent: document.getElementById('setting-show-recent'),
   settingRecentCount: document.getElementById('setting-recent-count'),
   settingShowFavorites: document.getElementById('setting-show-favorites'),
+  settingsImageCacheSummary: document.getElementById('settings-image-cache-summary'),
+  btnManageImageCache: document.getElementById('btn-manage-image-cache'),
+  btnClearAllImageCache: document.getElementById('btn-clear-all-image-cache'),
+  imageCacheModal: document.getElementById('image-cache-modal'),
+  imageCacheModalClose: document.getElementById('image-cache-modal-close'),
+  btnImageCacheClose: document.getElementById('btn-image-cache-close'),
+  imageCacheModalSummary: document.getElementById('image-cache-modal-summary'),
+  btnImageCacheClearAll: document.getElementById('btn-image-cache-clear-all'),
+  imageCacheList: document.getElementById('image-cache-list'),
+  imageCacheEmpty: document.getElementById('image-cache-empty'),
   btnReset: document.getElementById('btn-reset'),
   btnResetTheme: document.getElementById('btn-reset-theme'),
   notesWidget: document.getElementById('notes-widget'),
@@ -198,6 +213,7 @@ function isExtensionContext() {
 const ctx = {
   els,
   state: null,
+  imageCache,
   toast: null,
 };
 
@@ -207,7 +223,7 @@ async function init() {
   }
 
   const state = new StateService();
-  await state.load();
+  await Promise.all([state.load(), imageCache.load()]);
   ctx.state = state;
 
   // Leaf / shared services (no sibling dependencies)
@@ -238,6 +254,7 @@ async function init() {
   ctx.store = createStoreModel(ctx);
   ctx.importExport = createImportExportModel(ctx);
   ctx.backup = createBackupModel(ctx);
+  ctx.imageCacheUi = createImageCacheModel(ctx);
   ctx.palette = createPaletteModel(ctx);
   ctx.keyboard = createKeyboardModel(ctx);
 
@@ -269,6 +286,7 @@ async function init() {
   ctx.store.init();
   ctx.importExport.init();
   ctx.backup.init();
+  ctx.imageCacheUi.init();
   ctx.palette.init();
   ctx.keyboard.init();
 

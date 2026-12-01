@@ -14,6 +14,7 @@ All user content is stored **locally** in the browser via `chrome.storage.local`
 | Free-text notes | `linkDashboard_notes` | The optional notes widget |
 | Recently-visited shortcuts | `linkDashboard_recent` | The "Recent" bar |
 | Automatic backups | `linkDashboard_backups` | Local snapshots taken on the schedule you choose |
+| Cached shortcut icons | `linkDashboard_imageCache` | Locally cached favicon/icon images for fast startup |
 
 Uploaded tile icons and background images are stored as **data URLs** inside the main state, which is why the extension requests the `unlimitedStorage` permission (large images can exceed the default 5 MB `chrome.storage.local` quota).
 
@@ -34,8 +35,7 @@ The extension is offline-first. The only outbound requests it makes are for opti
 
 - **Iconify** (`https://api.iconify.design/*`) — searching and embedding free icons when you pick one in the edit form. The request contains the icon name/search term you typed; no user identifiers are sent.
 - **Openverse** (`https://api.openverse.org/*`) — searching Creative Commons / public-domain background images. The request contains your image search query; no user identifiers are sent.
-
-Favicon rendering uses the browser's native `<img>` tag against `https://www.google.com/s2/favicons` (with `referrerPolicy="no-referrer"`) so shortcut icons display even when no custom icon is set. This is image loading only, not a data API call, and no referrer information is shared.
+- **Google Favicon Service** (`https://www.google.com/s2/favicons*` / `https://*.gstatic.com/*`) — loading and locally caching site favicons when no custom icon image is cached yet (sent with `referrerPolicy="no-referrer"` and no credentials). Cached images can be cleared individually or all at once from Customize or the shortcut editor.
 
 No analytics, telemetry, crash reporting, advertising, or tracking SDK is included in this extension.
 
@@ -48,6 +48,7 @@ Default shortcuts shipped with the extension link to third-party websites (e.g. 
 - **Reset to defaults** — Customize → Reset defaults clears your shortcuts and restores starter links.
 - **Import / Export** — back up or transfer your state as a JSON file.
 - **Delete backups** — the Backup panel lets you remove individual backups or disable auto-backup.
+- **Clear cached icon images** — clear 1 or all locally cached shortcut icons from Customize → Icon image cache or the shortcut edit dialog.
 - **Browser controls** — removing the extension, or clearing extension data via Chrome's site settings, deletes all locally stored data.
 
 ## 6. Children's privacy

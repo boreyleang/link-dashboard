@@ -3,8 +3,7 @@
  * Receives callbacks for edit/favorite/select so it has no direct dependency
  * on the form, state, or selection services (Dependency Inversion).
  */
-import { faviconFromUrl } from '../../../lib/url.js';
-import { highlight, applyOpenIn } from '../../core/dom.js';
+import { highlight, applyOpenIn, applyCachedIcon } from '../../core/dom.js';
 
 /**
  * @param {object} item        shortcut record
@@ -23,6 +22,8 @@ export function createTileElement(item, opts) {
     locked,
     query,
     showDescription,
+    imageCache,
+    autoCache = true,
     onEdit,
     onFavorite,
     onSelect,
@@ -98,37 +99,22 @@ export function createTileElement(item, opts) {
   img.className = 'tile-icon';
   img.alt = '';
   img.draggable = false;
-  img.referrerPolicy = 'no-referrer';
 
   const fallback = document.createElement('span');
-  fallback.className = 'tile-fallback';
+  fallback.className = 'tile-fallback is-visible';
   fallback.textContent = (item.title || '?').slice(0, 1);
 
-  const iconSrc = item.icon || faviconFromUrl(item.url);
-  if (iconSrc) {
-    img.src = iconSrc;
-    img.onload = () => img.classList.add('is-loaded');
-    let retried = false;
-    img.onerror = () => {
-      if (retried) {
-        img.hidden = true;
-        fallback.classList.add('is-visible');
-        return;
-      }
-      const host = (() => { try { return new URL(item.url).hostname; } catch { return null; } })();
-      if (host) {
-        retried = true;
-        img.src = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=128`;
-      } else {
-        img.hidden = true;
-        fallback.classList.add('is-visible');
-      }
-    };
-    img.decode().then(() => img.classList.add('is-loaded')).catch(() => {});
-  } else {
-    img.hidden = true;
-    fallback.classList.add('is-visible');
-  }
+  applyCachedIcon(img, {
+    icon: item.icon,
+    url: item.url,
+    cache: imageCache,
+    autoCache,
+    onLoad: () => img.classList.add('is-loaded'),
+    onExhausted: () => {
+      img.classList.remove('is-loaded');
+      fallback.classList.add('is-visible');
+    },
+  });
 
   iconWrap.append(img, fallback);
 

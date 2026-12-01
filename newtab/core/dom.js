@@ -4,6 +4,8 @@
  * Keeping them here avoids duplication across feature modules (DRY).
  */
 import { normalizeOpenIn } from '../../lib/shortcuts.js';
+import { faviconFromUrl } from '../../lib/url.js';
+import { isCacheableImageUrl } from '../../lib/image-cache.js';
 
 /** Escape a string for safe insertion into HTML text. */
 export function escHtml(str) {
@@ -77,4 +79,75 @@ export function applyOpenIn(link, openIn) {
   }
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
+}
+
+/**
+ * Load a shortcut icon into an <img> element using the local cache first,
+ * falling back to the remote URL when no cached image exists (and optionally
+ * caching it in the background). Retries the site favicon URL if a custom
+ * icon URL fails to load.
+ */
+export function applyCachedIcon(
+  img,
+  { icon, url, cache, autoCache = true, onLoad, onExhausted } = {},
+) {
+  const primaryUrl = String(icon || '').trim() || (url ? faviconFromUrl(url) : '');
+  const fallbackUrl = url ? faviconFromUrl(url) : '';
+
+  if (!primaryUrl) {
+    img.hidden = true;
+    img.removeAttribute('src');
+    onExhausted?.();
+    return;
+  }
+
+  img.hidden = false;
+  img.referrerPolicy = 'no-referrer';
+
+  const cached = cache ? cache.getCachedImage(primaryUrl) : '';
+  let usingCached = Boolean(cached);
+  let triedFallback = !fallbackUrl || primaryUrl === fallbackUrl;
+
+  const markLoaded = () => {
+    if (!img.hidden && img.naturalWidth > 0) {
+      onLoad?.();
+    }
+  };
+
+  img.onload = markLoaded;
+  img.onerror = () => {
+    if (usingCached) {
+      usingCached = false;
+      cache?.removeCachedImage?.(primaryUrl);
+      img.src = primaryUrl;
+      return;
+    }
+    if (!triedFallback) {
+      triedFallback = true;
+      const cachedFallback = cache ? cache.getCachedImage(fallbackUrl) : '';
+      if (cachedFallback) {
+        usingCached = true;
+        img.src = cachedFallback;
+      } else {
+        img.src = fallbackUrl;
+        if (autoCache && cache && isCacheableImageUrl(fallbackUrl)) {
+          cache.cacheImageUrl(fallbackUrl);
+        }
+      }
+      return;
+    }
+    img.hidden = true;
+    onExhausted?.();
+  };
+
+  img.src = cached || primaryUrl;
+  if (img.complete && img.naturalWidth > 0) {
+    markLoaded();
+  } else {
+    img.decode?.().then(markLoaded).catch(() => {});
+  }
+
+  if (!cached && autoCache && cache && isCacheableImageUrl(primaryUrl)) {
+    cache.cacheImageUrl(primaryUrl);
+  }
 }

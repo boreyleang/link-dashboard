@@ -4,7 +4,7 @@
  */
 import { STORE_CATALOG } from '../../lib/storage.js';
 import { createShortcut } from '../../lib/shortcuts.js';
-import { faviconFromUrl } from '../../lib/url.js';
+import { applyCachedIcon } from '../core/dom.js';
 
 const STORE_CATEGORIES = [
   'All', 'AI & Productivity', 'Email & Office', 'Communication', 'Source Code',
@@ -70,8 +70,12 @@ export function createStoreModel(ctx) {
       const icon = document.createElement('img');
       icon.className = 'store-card-icon';
       icon.alt = '';
-      icon.src = item.icon || faviconFromUrl(item.url);
-      icon.onerror = () => { icon.hidden = true; };
+      applyCachedIcon(icon, {
+        icon: item.icon,
+        url: item.url,
+        cache: ctx.imageCache,
+        autoCache: false,
+      });
 
       const title = document.createElement('span');
       title.className = 'store-card-title';

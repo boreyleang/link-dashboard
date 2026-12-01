@@ -3,6 +3,7 @@
  * invoked from the shortcut edit form.
  */
 import { removeShortcut } from '../../lib/shortcuts.js';
+import { applyCachedIcon } from '../core/dom.js';
 
 export function createArchiveModel(ctx) {
   const { els, state, grid, toast } = ctx;
@@ -34,12 +35,12 @@ export function createArchiveModel(ctx) {
       iconDiv.className = 'archive-item-icon';
       const img = document.createElement('img');
       img.alt = '';
-      img.referrerPolicy = 'no-referrer';
-      try {
-        const host = new URL(item.url).hostname;
-        img.src = item.icon || `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=32`;
-      } catch { img.hidden = true; }
-      img.decode().catch(() => {});
+      applyCachedIcon(img, {
+        icon: item.icon,
+        url: item.url,
+        cache: ctx.imageCache,
+        autoCache: false,
+      });
       iconDiv.appendChild(img);
 
       const info = document.createElement('div');

@@ -499,6 +499,13 @@
                 </p>
               </details>
             </div>
+
+            <div class="icon-cache-inline" id="shortcut-cache-row" hidden>
+              <span class="icon-cache-inline-text" id="shortcut-cache-status">Cached locally</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-shortcut-cache">
+                Clear cached image
+              </button>
+            </div>
           </section>
 
           <div class="preview-row">
@@ -691,6 +698,26 @@
             <input type="checkbox" id="setting-show-favorites" checked />
             <span>Show favorites section at top</span>
           </label>
+
+          <section class="icon-cache-settings" aria-label="Icon image cache">
+            <div class="icon-picker-header">
+              <span class="icon-picker-title">Icon image cache</span>
+              <span class="icon-picker-hint">
+                Remote icon images are cached in local storage for fast startup, and fall back to their URL when cleared.
+              </span>
+            </div>
+            <div class="icon-cache-settings-row">
+              <span class="icon-cache-summary" id="settings-image-cache-summary">0 cached images</span>
+              <div class="icon-cache-settings-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-manage-image-cache">
+                  Manage / Clear 1…
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" id="btn-clear-all-image-cache">
+                  Clear all
+                </button>
+              </div>
+            </div>
+          </section>
         </div>
 
         <footer class="modal-footer">
@@ -815,6 +842,34 @@
         <footer class="modal-footer">
           <div class="modal-footer-right">
             <button type="button" class="btn btn-ghost" id="btn-archive-close">Close</button>
+          </div>
+        </footer>
+      </div>
+    </dialog>
+
+    <!-- Cached icon images modal -->
+    <dialog class="modal" id="image-cache-modal">
+      <div class="modal-card">
+        <header class="modal-header">
+          <h2>🖼 Cached Icon Images</h2>
+          <button type="button" class="icon-btn" id="image-cache-modal-close" aria-label="Close">×</button>
+        </header>
+        <div class="modal-body">
+          <p class="panel-help">
+            Icons are cached locally so the dashboard loads instantly. Clear 1 image or all images to load fresh from URLs or free storage.
+          </p>
+          <div class="backup-history-header">
+            <span id="image-cache-modal-summary">0 cached images</span>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-image-cache-clear-all">Clear all</button>
+          </div>
+          <ul class="backup-list image-cache-list" id="image-cache-list" aria-label="Cached icon images"></ul>
+          <p class="backup-empty" id="image-cache-empty" hidden>
+            No cached images yet. Icons load from their URL and cache automatically.
+          </p>
+        </div>
+        <footer class="modal-footer">
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-ghost" id="btn-image-cache-close">Close</button>
           </div>
         </footer>
       </div>

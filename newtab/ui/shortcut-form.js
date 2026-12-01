@@ -14,7 +14,14 @@ import {
   detectIconMode,
   iconifySvgUrl,
 } from '../../lib/icons.js';
-import { toColorInput, getOpenInField, setOpenInField, setActiveTab, escHtml } from '../core/dom.js';
+import { isCacheableImageUrl, formatBytes } from '../../lib/image-cache.js';
+import {
+  toColorInput,
+  getOpenInField,
+  setOpenInField,
+  setActiveTab,
+  applyCachedIcon,
+} from '../core/dom.js';
 
 const ICON_MODES = new Set(['url', 'upload', 'search']);
 
@@ -79,11 +86,44 @@ export function createShortcutFormModel(ctx) {
 
   // ── Preview ──────────────────────────────────────────────
 
+  function getEffectiveCacheUrl() {
+    const url = els.fieldUrl.value.trim();
+    const customIcon = els.fieldIcon.value.trim();
+    const effective = customIcon || (url ? faviconFromUrl(url) : '');
+    return isCacheableImageUrl(effective) ? effective : '';
+  }
+
+  function updateShortcutCacheStatus() {
+    if (!els.shortcutCacheRow) return;
+    const cacheUrl = getEffectiveCacheUrl();
+    const cached = cacheUrl && ctx.imageCache?.getCachedImage(cacheUrl);
+    if (cached) {
+      els.shortcutCacheRow.hidden = false;
+      els.shortcutCacheStatus.textContent = `Cached locally (${formatBytes(cached.length)})`;
+      els.btnClearShortcutCache.hidden = false;
+    } else {
+      els.shortcutCacheRow.hidden = true;
+    }
+  }
+
+  async function clearShortcutCache() {
+    const cacheUrl = getEffectiveCacheUrl();
+    if (!cacheUrl || !ctx.imageCache) return;
+    const cleared = await ctx.imageCache.removeCachedImage(cacheUrl);
+    if (!cleared) return;
+    els.shortcutCacheStatus.textContent = 'Cache cleared — loading from URL';
+    els.btnClearShortcutCache.hidden = true;
+    updateFormPreview();
+    grid.render({ autoCache: false });
+    ctx.recent?.render({ autoCache: false });
+    ctx.imageCacheUi?.updateSettingsSummary();
+    toast.show('Cleared cached image — using URL');
+  }
+
   function updateFormPreview() {
     const title = els.fieldTitle.value.trim() || 'Title';
     const url = els.fieldUrl.value.trim();
     const customIcon = els.fieldIcon.value.trim();
-    const icon = customIcon || (url ? faviconFromUrl(url) : '');
     const color = els.fieldColor.value;
 
     els.previewTitle.textContent = title;
@@ -91,13 +131,15 @@ export function createShortcutFormModel(ctx) {
     els.previewTile.style.setProperty('--tile-color', color);
     els.previewIcon.classList.remove('is-loaded');
 
-    if (icon) {
-      els.previewIcon.src = icon;
-      els.previewIcon.onload = () => els.previewIcon.classList.add('is-loaded');
-      els.previewIcon.decode().then(() => els.previewIcon.classList.add('is-loaded')).catch(() => {});
-    } else {
-      els.previewIcon.removeAttribute('src');
-    }
+    applyCachedIcon(els.previewIcon, {
+      icon: customIcon,
+      url,
+      cache: ctx.imageCache,
+      autoCache: false,
+      onLoad: () => els.previewIcon.classList.add('is-loaded'),
+      onExhausted: () => els.previewIcon.classList.remove('is-loaded'),
+    });
+    updateShortcutCacheStatus();
   }
 
   // ── Upload ───────────────────────────────────────────────
@@ -447,6 +489,7 @@ export function createShortcutFormModel(ctx) {
     els.fieldIconColor.addEventListener('input', onIconColorChange);
 
     els.btnArchive.addEventListener('click', () => ctx.archive.archiveSingle());
+    els.btnClearShortcutCache?.addEventListener('click', clearShortcutCache);
   }
 
   return { init, open, openFromTab, save };

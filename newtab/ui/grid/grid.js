@@ -12,12 +12,14 @@ export function createGridModel(ctx) {
   const { els, state, filters, selection, lock } = ctx;
   let activeGroupTab = '';
 
-  function tileOptions() {
+  function tileOptions(autoCache = true) {
     return {
       selected: false, // set per-tile below
       locked: lock.locked,
       query: filters.getQuery(),
       showDescription: state.getSettings().showDescription !== false,
+      imageCache: ctx.imageCache,
+      autoCache,
       onEdit: (item) => ctx.shortcutForm.open(item),
       onFavorite: (id) => toggleFavorite(id),
       onSelect: (id, value) => {
@@ -28,8 +30,8 @@ export function createGridModel(ctx) {
     };
   }
 
-  function makeTile(item) {
-    const opts = tileOptions();
+  function makeTile(item, autoCache = true) {
+    const opts = tileOptions(autoCache);
     opts.selected = selection.has(item.id);
     return createTileElement(item, opts);
   }
@@ -42,7 +44,7 @@ export function createGridModel(ctx) {
     ctx.toast.show(nowFav ? 'Added to favorites' : 'Removed from favorites');
   }
 
-  function render() {
+  function render({ autoCache = true } = {}) {
     const settings = state.getSettings();
     const display = settings.groupDisplay || 'grid';
     const allShortcuts = state.getShortcuts();
@@ -86,7 +88,7 @@ export function createGridModel(ctx) {
       section.dataset.group = '';
       const tileGrid = document.createElement('div');
       tileGrid.className = 'tile-grid';
-      for (const { item } of ordered) tileGrid.appendChild(makeTile(item));
+      for (const { item } of ordered) tileGrid.appendChild(makeTile(item, autoCache));
       section.appendChild(tileGrid);
       els.grid.appendChild(section);
       ctx.bulk.updateToolbar();
@@ -115,7 +117,7 @@ export function createGridModel(ctx) {
 
         const tileGrid = document.createElement('div');
         tileGrid.className = 'tile-grid';
-        for (const item of favs) tileGrid.appendChild(makeTile(item));
+        for (const item of favs) tileGrid.appendChild(makeTile(item, autoCache));
         section.appendChild(tileGrid);
         els.grid.appendChild(section);
       }
@@ -202,7 +204,7 @@ export function createGridModel(ctx) {
 
       const tileGrid = document.createElement('div');
       tileGrid.className = 'tile-grid';
-      for (const { item } of entries) tileGrid.appendChild(makeTile(item));
+      for (const { item } of entries) tileGrid.appendChild(makeTile(item, autoCache));
       section.appendChild(tileGrid);
 
       els.grid.appendChild(section);

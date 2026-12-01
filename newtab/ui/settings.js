@@ -217,6 +217,7 @@ export function createSettingsModel(ctx) {
       els.btnClearBg.hidden = false;
     } else setBgMode('url');
     updateBgPreview();
+    ctx.imageCacheUi?.updateSettingsSummary();
     els.settingsModal.showModal();
   }
 

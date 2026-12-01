@@ -3,7 +3,7 @@
  * Item building is delegated to the pure buildPaletteItems helper.
  */
 import { buildPaletteItems } from '../../lib/palette-items.js';
-import { escHtml } from '../core/dom.js';
+import { escHtml, applyCachedIcon } from '../core/dom.js';
 
 export function createPaletteModel(ctx) {
   const { els, state, shortcutForm, settings, groups, groupFilter, archive, backup, importExport, theme, filters } = ctx;
@@ -21,6 +21,7 @@ export function createPaletteModel(ctx) {
       { label: 'View archive', icon: '🗄️', run: () => archive.open() },
       { label: 'Backup & Restore', icon: '💾', run: () => backup.open() },
       { label: 'Import / Export', icon: '⇅', run: () => importExport.open() },
+      { label: 'Manage cached icon images', icon: '🖼', run: () => ctx.imageCacheUi?.open() },
       { label: 'Toggle theme', icon: '🌓', run: () => theme.toggle() },
     ];
   }
@@ -39,8 +40,7 @@ export function createPaletteModel(ctx) {
 
       let iconHtml;
       if (item.type === 'shortcut' && item.icon) {
-        iconHtml = `<span class="palette-item-icon" style="background:${escHtml(item.color || 'var(--primary)')}33">
-          <img src="${escHtml(item.icon)}" alt="" onerror="this.style.display='none'" /></span>`;
+        iconHtml = `<span class="palette-item-icon" style="background:${escHtml(item.color || 'var(--primary)')}33"><img alt="" /></span>`;
       } else if (item.type === 'shortcut') {
         iconHtml = `<span class="palette-item-icon" style="background:${escHtml(item.color || 'var(--primary)')}33">${escHtml((item.label || '?')[0])}</span>`;
       } else {
@@ -54,6 +54,19 @@ export function createPaletteModel(ctx) {
           ${item.sub ? `<span class="palette-item-sub">${escHtml(item.sub)}</span>` : ''}
         </span>
         <span class="palette-item-group">${escHtml(item.group)}</span>`;
+
+      if (item.type === 'shortcut' && item.icon) {
+        const img = li.querySelector('img');
+        if (img) {
+          applyCachedIcon(img, {
+            icon: item.icon,
+            url: item.sub || '',
+            cache: ctx.imageCache,
+            autoCache: false,
+            onExhausted: () => { img.style.display = 'none'; },
+          });
+        }
+      }
 
       li.addEventListener('click', () => run(i));
       li.addEventListener('mousemove', () => setActive(i));

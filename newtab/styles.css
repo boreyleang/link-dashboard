@@ -2750,3 +2750,61 @@ body::before {
   margin-right: 6px;
   vertical-align: middle;
 }
+
+/* ── Cached icon images UI ───────────────────────────────── */
+
+.icon-cache-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.icon-cache-inline-text {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.icon-cache-settings {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+
+.icon-cache-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.icon-cache-summary {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.icon-cache-settings-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.image-cache-list {
+  max-height: 320px;
+}
+
+.image-cache-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: contain;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.06);
+}

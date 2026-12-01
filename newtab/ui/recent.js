@@ -5,6 +5,7 @@
  * a local-only convenience, not part of the synced dashboard state).
  */
 import { addRecentEntry } from '../../lib/recent.js';
+import { applyCachedIcon } from '../core/dom.js';
 
 const RECENT_KEY = 'linkDashboard_recent';
 
@@ -31,7 +32,7 @@ export function createRecentModel(ctx) {
     render();
   }
 
-  function render() {
+  function render({ autoCache = true } = {}) {
     if (!state.getSettings().showRecent) { els.recentBar.hidden = true; return; }
     let recent = readRecent();
     const ids = new Set(state.getShortcuts().map((s) => s.id));
@@ -53,12 +54,12 @@ export function createRecentModel(ctx) {
       iconWrap.className = 'recent-item-icon';
       const img = document.createElement('img');
       img.alt = '';
-      img.referrerPolicy = 'no-referrer';
-      try {
-        const host = new URL(r.url).hostname;
-        img.src = r.icon || `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=32`;
-      } catch { img.hidden = true; }
-      img.decode().catch(() => {});
+      applyCachedIcon(img, {
+        icon: r.icon,
+        url: r.url,
+        cache: ctx.imageCache,
+        autoCache,
+      });
       iconWrap.appendChild(img);
 
       const label = document.createElement('span');
