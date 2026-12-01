@@ -4,6 +4,7 @@ import {
   BG_DARK,
   BG_LIGHT,
   BG_PRESETS,
+  BG_GRADIENTS,
   normalizeHex,
   parseHex,
   relativeLuminance,
@@ -12,6 +13,9 @@ import {
   resolveTheme,
   themeDefaultBackground,
   maybeSyncBackgroundForTheme,
+  findGradientPreset,
+  resolveBackgroundGradient,
+  maybeSyncGradientForTheme,
 } from '../lib/theme.js';
 
 describe('normalizeHex', () => {
@@ -127,5 +131,44 @@ describe('BG_PRESETS', () => {
       assert.ok(normalizeHex(preset.value));
       assert.ok(preset.group === 'dark' || preset.group === 'light');
     }
+  });
+});
+
+describe('BG_GRADIENTS / resolveBackgroundGradient', () => {
+  it('provides paired light and dark modern gradients', () => {
+    const light = BG_GRADIENTS.filter((g) => g.group === 'light');
+    const dark = BG_GRADIENTS.filter((g) => g.group === 'dark');
+    assert.ok(light.length >= 4);
+    assert.ok(dark.length >= 4);
+    for (const item of BG_GRADIENTS) {
+      assert.ok(item.id);
+      assert.ok(item.label);
+      assert.ok(normalizeHex(item.baseColor));
+      assert.match(item.gradient, /^linear-gradient\(/);
+    }
+  });
+
+  it('resolves auto, none, and named gradient presets', () => {
+    assert.equal(resolveBackgroundGradient(BG_LIGHT, 'none'), 'none');
+    assert.equal(
+      resolveBackgroundGradient(BG_LIGHT, 'light-ocean'),
+      findGradientPreset('light-ocean').gradient,
+    );
+    assert.match(resolveBackgroundGradient(BG_LIGHT, 'auto'), /^linear-gradient\(/);
+    assert.match(resolveBackgroundGradient('#ffe4e6', 'auto'), /#ffe4e6/);
+    assert.match(resolveBackgroundGradient(BG_DARK, 'auto'), /^linear-gradient\(/);
+  });
+
+  it('syncs stock gradient presets across theme toggles', () => {
+    assert.equal(maybeSyncGradientForTheme('light-ocean', 'dark'), 'dark-ocean');
+    assert.equal(maybeSyncGradientForTheme('dark-aurora', 'light'), 'light-aurora');
+    assert.equal(maybeSyncGradientForTheme('auto', 'light'), 'auto');
+    assert.equal(maybeSyncGradientForTheme('none', 'dark'), 'none');
+  });
+
+  it('uses crisp frosted glass elevation for light mode contrast palette', () => {
+    const palette = contrastPaletteForBackground(BG_LIGHT);
+    assert.equal(palette.isLight, true);
+    assert.match(palette.bgElevated, /255,\s*255,\s*255/);
   });
 });

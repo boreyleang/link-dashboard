@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'linkDashboard';
+import { loadState, saveState } from '../lib/storage.js';
 
 function createId() {
   return `sc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
@@ -35,15 +35,6 @@ function escapeHtml(str) {
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-async function getState() {
-  const result = await chrome.storage.local.get(STORAGE_KEY);
-  return result[STORAGE_KEY] || { shortcuts: [], archived: [], settings: {} };
-}
-
-async function setState(state) {
-  await chrome.storage.local.set({ [STORAGE_KEY]: state });
-}
-
 function showStatus(message, type) {
   const el = document.getElementById('status');
   el.textContent = message;
@@ -52,7 +43,7 @@ function showStatus(message, type) {
 }
 
 async function loadGroups() {
-  const state = await getState();
+  const state = await loadState();
   const shortcuts = state.shortcuts || [];
   const settings = state.settings || {};
 
@@ -110,7 +101,7 @@ async function init() {
     const url = normalizeUrl(rawUrl);
 
     try {
-      const state = await getState();
+      const state = await loadState();
       const shortcuts = state.shortcuts || [];
 
       // Check for duplicate URL
@@ -137,7 +128,7 @@ async function init() {
       };
 
       state.shortcuts = [...shortcuts, shortcut];
-      await setState(state);
+      await saveState(state);
 
       showStatus('Saved!', 'success');
       btnSave.textContent = 'Saved';

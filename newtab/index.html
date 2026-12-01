@@ -543,6 +543,19 @@
 
         <div class="modal-body">
           <div class="field">
+            <span class="field-label">Modern gradients</span>
+            <p class="panel-help">
+              Pick a modern gradient backdrop (or choose a solid color below).
+            </p>
+            <div
+              class="bg-presets"
+              id="bg-gradient-presets"
+              role="radiogroup"
+              aria-label="Modern background gradients"
+            ></div>
+          </div>
+
+          <div class="field">
             <span class="field-label">Background color</span>
             <p class="panel-help">
               Recommended popular colors below. Font color switches automatically
@@ -604,6 +617,16 @@
               >
                 Upload photo
               </button>
+              <button
+                type="button"
+                class="icon-mode-tab"
+                role="tab"
+                data-bg-mode="city"
+                aria-selected="false"
+                aria-controls="bg-panel-city"
+              >
+                City slideshow
+              </button>
             </div>
 
             <div class="icon-mode-panel is-active" id="bg-panel-none" data-bg-panel="none" role="tabpanel">
@@ -634,10 +657,66 @@
               </button>
             </div>
 
+            <div class="icon-mode-panel" id="bg-panel-city" data-bg-panel="city" role="tabpanel" hidden>
+              <div class="field">
+                <span>City for auto background slideshow</span>
+                <div class="icon-search-row">
+                  <input
+                    type="text"
+                    id="setting-bg-city"
+                    placeholder="e.g. Phnom Penh, Tokyo, Paris…"
+                    autocomplete="off"
+                  />
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-detect-city">
+                    📍 Allow location
+                  </button>
+                </div>
+              </div>
+              <label class="field">
+                <span>Change photo every</span>
+                <select id="setting-bg-slideshow-interval" class="backup-select">
+                  <option value="newtab">Every new tab</option>
+                  <option value="1m">Every 1 minute</option>
+                  <option value="5m" selected>Every 5 minutes</option>
+                  <option value="15m">Every 15 minutes</option>
+                  <option value="1h">Every 1 hour</option>
+                </select>
+              </label>
+              <div class="icon-cache-settings-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-refresh-city-slides">
+                  🔄 Load city photos
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-next-city-slide">
+                  ⏭ Next photo
+                </button>
+              </div>
+              <p class="panel-help" id="bg-city-status">
+                Allow location to detect your city automatically, or type any city name.
+              </p>
+            </div>
+
             <div class="bg-preview-wrap" id="bg-preview-wrap" hidden>
               <span class="preview-label">Background preview</span>
               <div class="bg-preview" id="bg-preview" aria-hidden="true"></div>
             </div>
+
+            <fieldset class="field" id="bg-mask-field">
+              <legend>Background mask <em>(improves text clarity over photos)</em></legend>
+              <div class="segmented" role="radiogroup" aria-label="Background mask">
+                <label class="segment">
+                  <input type="radio" name="bg-mask" value="soft" />
+                  <span>Soft</span>
+                </label>
+                <label class="segment">
+                  <input type="radio" name="bg-mask" value="balanced" checked />
+                  <span>Balanced</span>
+                </label>
+                <label class="segment">
+                  <input type="radio" name="bg-mask" value="strong" />
+                  <span>Strong</span>
+                </label>
+              </div>
+            </fieldset>
           </section>
 
           <fieldset class="field">
@@ -718,6 +797,23 @@
               </div>
             </div>
           </section>
+
+          <section class="icon-cache-settings" aria-label="Chrome Sync">
+            <div class="icon-picker-header">
+              <span class="icon-picker-title">Chrome Sync</span>
+              <span class="icon-picker-hint">
+                Syncs shortcuts and settings to your Chrome account so they restore if you reinstall (uploaded photos and embedded icons stay local only).
+              </span>
+            </div>
+            <label class="field field-check">
+              <input type="checkbox" id="setting-sync-enabled" checked />
+              <span>Enable Chrome Sync</span>
+            </label>
+            <div class="icon-cache-settings-row">
+              <span class="icon-cache-summary" id="settings-sync-status">Checking sync…</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-sync-now">Sync now</button>
+            </div>
+          </section>
         </div>
 
         <footer class="modal-footer">
@@ -732,6 +828,12 @@
     </dialog>
 
     <div class="toast" id="toast" hidden role="status"></div>
+
+    <div class="slideshow-pill" id="slideshow-pill" hidden>
+      <span class="slideshow-pill-city" id="slideshow-pill-city"></span>
+      <span class="slideshow-pill-count" id="slideshow-pill-count"></span>
+      <button type="button" class="slideshow-pill-next" id="btn-slideshow-pill-next" title="Next city photo" aria-label="Next city photo">⏭</button>
+    </div>
 
     <!-- Command palette -->
     <dialog class="modal command-palette" id="command-palette">

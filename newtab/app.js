@@ -11,6 +11,7 @@
  */
 import { StateService } from './core/state.js';
 import { imageCache } from '../lib/image-cache.js';
+import { slideshowStore } from '../lib/slideshow.js';
 import { createToastModel } from './ui/toast.js';
 import { createClockModel } from './ui/clock.js';
 import { createThemeModel } from './ui/theme.js';
@@ -34,6 +35,7 @@ import { createBackupModel } from './ui/backup.js';
 import { createBookmarksModel } from './ui/bookmarks.js';
 import { createKeyboardModel } from './ui/keyboard.js';
 import { createImageCacheModel } from './ui/image-cache.js';
+import { createSlideshowModel } from './ui/slideshow.js';
 
 const els = {
   app: document.getElementById('app'),
@@ -123,12 +125,23 @@ const els = {
   settingsModalClose: document.getElementById('settings-modal-close'),
   settingBgColor: document.getElementById('setting-bg-color'),
   bgPresets: document.getElementById('bg-presets'),
+  bgGradientPresets: document.getElementById('bg-gradient-presets'),
   settingBgImage: document.getElementById('setting-bg-image'),
   settingBgImageUrl: document.getElementById('setting-bg-image-url'),
   settingBgFile: document.getElementById('setting-bg-file'),
   bgUploadDrop: document.getElementById('bg-upload-drop'),
   bgUploadStatus: document.getElementById('bg-upload-status'),
   btnClearBg: document.getElementById('btn-clear-bg'),
+  settingBgCity: document.getElementById('setting-bg-city'),
+  btnDetectCity: document.getElementById('btn-detect-city'),
+  settingBgSlideshowInterval: document.getElementById('setting-bg-slideshow-interval'),
+  btnRefreshCitySlides: document.getElementById('btn-refresh-city-slides'),
+  btnNextCitySlide: document.getElementById('btn-next-city-slide'),
+  bgCityStatus: document.getElementById('bg-city-status'),
+  slideshowPill: document.getElementById('slideshow-pill'),
+  slideshowPillCity: document.getElementById('slideshow-pill-city'),
+  slideshowPillCount: document.getElementById('slideshow-pill-count'),
+  btnSlideshowPillNext: document.getElementById('btn-slideshow-pill-next'),
   bgPreviewWrap: document.getElementById('bg-preview-wrap'),
   bgPreview: document.getElementById('bg-preview'),
   settingColumns: document.getElementById('setting-columns'),
@@ -140,6 +153,9 @@ const els = {
   settingShowRecent: document.getElementById('setting-show-recent'),
   settingRecentCount: document.getElementById('setting-recent-count'),
   settingShowFavorites: document.getElementById('setting-show-favorites'),
+  settingSyncEnabled: document.getElementById('setting-sync-enabled'),
+  settingsSyncStatus: document.getElementById('settings-sync-status'),
+  btnSyncNow: document.getElementById('btn-sync-now'),
   settingsImageCacheSummary: document.getElementById('settings-image-cache-summary'),
   btnManageImageCache: document.getElementById('btn-manage-image-cache'),
   btnClearAllImageCache: document.getElementById('btn-clear-all-image-cache'),
@@ -223,7 +239,7 @@ async function init() {
   }
 
   const state = new StateService();
-  await Promise.all([state.load(), imageCache.load()]);
+  await Promise.all([state.load(), imageCache.load(), slideshowStore.load()]);
   ctx.state = state;
 
   // Leaf / shared services (no sibling dependencies)
@@ -255,6 +271,7 @@ async function init() {
   ctx.importExport = createImportExportModel(ctx);
   ctx.backup = createBackupModel(ctx);
   ctx.imageCacheUi = createImageCacheModel(ctx);
+  ctx.slideshow = createSlideshowModel(ctx);
   ctx.palette = createPaletteModel(ctx);
   ctx.keyboard = createKeyboardModel(ctx);
 
@@ -287,11 +304,13 @@ async function init() {
   ctx.importExport.init();
   ctx.backup.init();
   ctx.imageCacheUi.init();
+  ctx.slideshow.init();
   ctx.palette.init();
   ctx.keyboard.init();
 
-  // First paint + clock
+  // First paint + slideshow + clock
   ctx.grid.render();
+  ctx.slideshow.start(state.getSettings());
   ctx.clock.start();
 }
 

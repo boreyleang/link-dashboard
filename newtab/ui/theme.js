@@ -5,6 +5,7 @@
 import {
   resolveTheme as resolveThemeValue,
   maybeSyncBackgroundForTheme,
+  maybeSyncGradientForTheme,
 } from '../../lib/theme.js';
 
 function prefersLightScheme() {
@@ -44,11 +45,15 @@ export function createThemeModel(ctx) {
     const resolved = resolveTheme(theme);
     const settings = state.getSettings();
     const nextBg = maybeSyncBackgroundForTheme(settings.backgroundColor, resolved);
+    const nextGradient = maybeSyncGradientForTheme(settings.backgroundGradient, resolved);
     const patch = {};
     if (settings.theme !== theme) patch.theme = theme;
     // Compare normalized hex so #0F1221 and #0f1221 both count as stock.
     if (nextBg.toLowerCase() !== String(settings.backgroundColor || '').toLowerCase()) {
       patch.backgroundColor = nextBg;
+    }
+    if (nextGradient !== (settings.backgroundGradient || 'auto')) {
+      patch.backgroundGradient = nextGradient;
     }
     const changed = Object.keys(patch).length > 0;
     if (changed) state.patchSettings(patch);
