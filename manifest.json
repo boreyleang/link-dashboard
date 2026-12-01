@@ -9,7 +9,6 @@
   "permissions": ["storage", "unlimitedStorage", "bookmarks", "alarms", "tabs"],
   "host_permissions": [
     "https://api.iconify.design/*",
-    "https://api.openverse.org/*",
     "https://api.github.com/*",
     "https://raw.githubusercontent.com/*",
     "https://www.google.com/s2/favicons*",

@@ -1,6 +1,6 @@
 # Privacy Policy — Link Dashboard
 
-_Last updated: 2026-07-25_
+_Last updated: 2026-12-01_
 
 Link Dashboard ("the extension") replaces your browser's New Tab page with a customizable dashboard of web-link shortcuts. This policy describes what data the extension accesses, where it is stored, and what network requests it makes.
 
@@ -16,7 +16,7 @@ All user content is stored **locally** in the browser via `chrome.storage.local`
 | Recently-visited shortcuts | `linkDashboard_recent` | The "Recent" bar |
 | Automatic backups | `linkDashboard_backups` | Local snapshots taken on the schedule you choose |
 | Cached shortcut icons | `linkDashboard_imageCache` | Locally cached favicon/icon images for fast startup |
-| Anime background wallpapers cache | `linkDashboard_hostedSlideshow` | Locally cached wallpaper index & URLs from your configured GitHub repository or JSON feed |
+| Anime background wallpapers cache | `linkDashboard_hostedSlideshow` | Locally cached wallpaper index & URLs from the project's public GitHub repository |
 
 Uploaded tile icons and background images are stored as **data URLs** inside the main state, which is why the extension requests the `unlimitedStorage` permission (large images can exceed the default 5 MB `chrome.storage.local` quota).
 
@@ -33,12 +33,12 @@ The `history` permission is **not** requested. The "Recent" bar records only the
 
 ## 3. Network requests
 
-The extension is offline-first. The only outbound requests it makes are for optional media lookups:
+Your shortcuts, groups, notes, settings, and backups live locally in your browser. Outbound network requests are made only to load icons and background media:
 
-- **Iconify** (`https://api.iconify.design/*`) — searching and embedding free icons when you pick one in the edit form. The request contains the icon name/search term you typed; no user identifiers are sent.
-- **Openverse** (`https://api.openverse.org/*`) — searching Creative Commons / public-domain background images. The request contains your search query; no user identifiers are sent.
-- **GitHub Raw & API** (`https://raw.githubusercontent.com/*` & `https://api.github.com/*`) — fetching the public `index.json` manifest, directory listing, and wallpaper images from the configured GitHub repository **only** when you enable the optional Anime background mode. No user identifiers or tokens are sent.
+- **GitHub Raw & API** (`https://raw.githubusercontent.com/*` & `https://api.github.com/*`) — fetching the public `wallpapers/index.json` manifest (or directory listing fallback) and anime wallpaper images from the project's public GitHub repository (`boreyleang/link-dashboard`) when Anime background mode is active (enabled by default; you can disable it at any time by switching to **No image**, **Image URL**, or **Upload photo**). No user identifiers or tokens are sent.
+- **Iconify** (`https://api.iconify.design/*`) — searching and embedding free icons when you pick one in the edit form. The request contains only the icon name/search term you typed; no user identifiers are sent.
 - **Google Favicon Service** (`https://www.google.com/s2/favicons*` / `https://*.gstatic.com/*`) — loading and locally caching site favicons when no custom icon image is cached yet (sent with `referrerPolicy="no-referrer"` and no credentials). Cached images can be cleared individually or all at once from Customize or the shortcut editor.
+- **User-provided Image URLs** — when you enter a custom `http(s)` image URL for a shortcut icon or background photo, your browser fetches (and optionally caches locally) that URL.
 
 No analytics, telemetry, crash reporting, advertising, or tracking SDK is included in this extension.
 
