@@ -14,7 +14,7 @@ import {
   deleteGroupMeta,
 } from '../lib/shortcuts.js';
 import { normalizeUrl, faviconFromUrl, hostnameLabel } from '../lib/url.js';
-import { DEFAULT_SHORTCUTS, DEFAULT_SETTINGS } from '../lib/storage.js';
+import { DEFAULT_SHORTCUTS, DEFAULT_SETTINGS, STORE_CATALOG } from '../lib/storage.js';
 
 describe('normalizeUrl', () => {
   it('adds https when protocol is missing', () => {
@@ -303,5 +303,33 @@ describe('favorites', () => {
       createShortcut({ url: 'c.com', favorite: true }),
     ];
     assert.equal(getFavorites(list).length, 2);
+  });
+});
+
+describe('STORE_CATALOG', () => {
+  const EXPECTED_CATEGORIES = new Set([
+    'AI & Productivity', 'Email & Office', 'Communication', 'Source Code',
+    'Developer Tools', 'Search', 'Social Media', 'Video & Streaming', 'Shopping',
+    'Finance', 'News', 'Maps & Travel', 'Learning', 'Design', 'Password Managers',
+    'Cloud Platforms', 'DevOps', 'Entertainment',
+  ]);
+
+  it('has unique https urls, valid icons, hex colors, and known categories', () => {
+    const urls = new Set();
+    for (const item of STORE_CATALOG) {
+      assert.ok(item.title, 'store item missing title');
+      assert.match(item.url, /^https:\/\//, `${item.title} url must be https`);
+      assert.ok(!urls.has(item.url), `duplicate store url ${item.url}`);
+      urls.add(item.url);
+      assert.match(item.icon, /^https:\/\/www\.google\.com\/s2\/favicons\?domain=\S+&sz=128$/, `${item.title} icon must be valid`);
+      assert.match(item.color, /^#[0-9a-fA-F]{6}$/, `${item.title} color must be hex`);
+      assert.ok(EXPECTED_CATEGORIES.has(item.group), `unexpected category ${item.group} for ${item.title}`);
+      assert.ok(item.description, `${item.title} missing description`);
+    }
+  });
+
+  it('includes a rich set of AI & Productivity links', () => {
+    const aiLinks = STORE_CATALOG.filter((item) => item.group === 'AI & Productivity');
+    assert.ok(aiLinks.length >= 25);
   });
 });
