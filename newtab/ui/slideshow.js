@@ -11,6 +11,7 @@ import {
   getHostedSlideLabel,
   hostedSlideshowStore,
 } from '../../lib/hosted-wallpapers.js';
+import { bindPopoverMenu, bindDisplayItems, syncDisplayItems } from './popover-menu.js';
 
 export function resolveBackgroundMode(settings) {
   const mode = settings?.backgroundMode;
@@ -131,19 +132,6 @@ export function createSlideshowModel(ctx) {
     const live = getHostedOptions(next);
     updatePill(hostedSlideshowStore.getCurrentSlide(live.category), next);
     if (live.playback === 'slideshow') startTimer(live.intervalSec);
-  }
-
-  function setMenuOpen(open) {
-    const menu = els.slideshowPillMenu;
-    if (!menu) return;
-    menu.hidden = !open;
-    els.btnSlideshowPillMore?.setAttribute('aria-expanded', String(open));
-    if (!open) return;
-    const display = state.getSettings().groupDisplay || 'flat';
-    for (const item of menu.querySelectorAll('[data-display]')) {
-      item.setAttribute('aria-checked', String(item.dataset.display === display));
-    }
-    menu.querySelector('[aria-checked="true"]')?.focus();
   }
 
   async function applySlideToDom(slide, settings = state.getSettings(), attemptsLeft = 3) {
@@ -292,26 +280,13 @@ export function createSlideshowModel(ctx) {
     els.btnSlideshowPillPause?.addEventListener('click', () => {
       togglePause();
     });
-    els.btnSlideshowPillMore?.addEventListener('click', (event) => {
-      event.stopPropagation();
-      setMenuOpen(els.slideshowPillMenu?.hidden ?? false);
+    const menu = els.slideshowPillMenu;
+    bindPopoverMenu({
+      button: els.btnSlideshowPillMore,
+      menu,
+      onOpen: () => syncDisplayItems(menu, state.getSettings().groupDisplay || 'flat'),
     });
-    els.slideshowPillMenu?.addEventListener('click', async (event) => {
-      const item = event.target.closest('[data-display]');
-      if (!item) return;
-      setMenuOpen(false);
-      await ctx.groups?.setDisplay(item.dataset.display);
-    });
-    document.addEventListener('click', (event) => {
-      if (els.slideshowPillMenu?.hidden) return;
-      if (els.slideshowPill?.contains(event.target)) return;
-      setMenuOpen(false);
-    });
-    document.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || els.slideshowPillMenu?.hidden) return;
-      setMenuOpen(false);
-      els.btnSlideshowPillMore?.focus();
-    });
+    bindDisplayItems(menu, ctx);
   }
 
   return {

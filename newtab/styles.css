@@ -100,6 +100,13 @@
     rgba(255, 255, 255, 0.40) 55%,
     rgba(255, 255, 255, 0.58) 100%
   );
+  /* Lighter surface for grid-mode group cards and list-mode rows. */
+  --glass-card-surface: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(255, 255, 255, 0.22) 55%,
+    rgba(255, 255, 255, 0.34) 100%
+  );
   --glass-modal-bg: linear-gradient(
     165deg,
     rgba(255, 255, 255, 0.88) 0%,
@@ -165,6 +172,11 @@ html[data-theme="light"][data-has-bg-photo="true"] {
     160deg,
     rgba(255, 255, 255, 0.78) 0%,
     rgba(255, 255, 255, 0.56) 100%
+  );
+  --glass-card-surface: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.50) 0%,
+    rgba(255, 255, 255, 0.30) 100%
   );
   --glass-bg: linear-gradient(
     155deg,
@@ -2479,6 +2491,11 @@ html[data-theme="light"][data-has-bg-photo="true"] .dev-badge {
 [data-theme="light"] .app[data-group-display="list"] .tile {
   box-shadow: var(--glass-inner-glow), 0 4px 14px rgba(26, 29, 46, 0.06), 0 0 0 1px rgba(26, 29, 46, 0.05);
 }
+/* Light theme: more see-through cards in grid and list modes. */
+[data-theme="light"] .app[data-group-display="grid"] .group-section:not([data-group=""]),
+[data-theme="light"] .app[data-group-display="list"] .tile:not(:hover) {
+  background: var(--glass-card-surface);
+}
 .app[data-group-display="list"] .tile-link {
   flex-direction: row;
   gap: 12px;
@@ -2657,18 +2674,43 @@ html[data-theme="light"][data-has-bg-photo="true"] .dev-badge {
 
 /* ── Bulk action toolbar ──────────────────────────────── */
 .bulk-toolbar {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 25;
+  width: max-content;
+  max-width: calc(100vw - 32px);
   display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
   padding: 10px 14px;
-  margin-bottom: 16px;
   border-radius: 16px;
-  background: color-mix(in srgb, var(--primary) 12%, var(--glass-surface));
+  background: var(--glass-overlay-bg);
+  animation: bulk-bar-in 0.18s ease-out;
   border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--glass-border));
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-inner-glow), var(--glass-shadow);
+}
+
+@keyframes bulk-bar-in {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bulk-toolbar { animation: none; }
+}
+
+/* Keep toasts above the floating bulk bar instead of behind it. */
+body:has(#bulk-toolbar:not([hidden])) .toast {
+  bottom: 96px;
+}
+
+.bulk-clear-btn {
+  margin-left: 2px;
 }
 
 .bulk-select-all-label {
@@ -3482,11 +3524,10 @@ html[data-theme="light"][data-has-bg-photo="true"] .dev-badge {
   transform: scale(1.05);
 }
 
-.slideshow-pill-menu {
+.popover-menu {
   position: absolute;
-  right: 0;
-  bottom: calc(100% + 8px);
-  min-width: 150px;
+  z-index: 40;
+  min-width: 170px;
   display: flex;
   flex-direction: column;
   padding: 6px;
@@ -3496,42 +3537,85 @@ html[data-theme="light"][data-has-bg-photo="true"] .dev-badge {
   box-shadow: var(--glass-inner-glow), var(--glass-shadow-hover);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
+  font-size: 0.88rem;
 }
 
-.slideshow-pill-menu[hidden] {
+.popover-menu[hidden] {
   display: none;
 }
 
-.slideshow-pill-menu-label {
+.popover-menu-label {
   padding: 4px 10px 6px;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 700;
   color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
 }
 
-.slideshow-pill-menu button {
+.popover-menu button {
   appearance: none;
   border: 0;
   background: transparent;
   color: var(--text);
   font: inherit;
   text-align: left;
-  padding: 6px 10px 6px 28px;
+  padding: 7px 10px 7px 30px;
   border-radius: 8px;
   cursor: pointer;
   position: relative;
+  display: flex;
+  align-items: center;
 }
 
-.slideshow-pill-menu button:hover,
-.slideshow-pill-menu button:focus-visible {
+.popover-menu button[hidden] {
+  display: none;
+}
+
+.popover-menu button:hover,
+.popover-menu button:focus-visible {
   background: var(--glass-bg-hover);
   outline: none;
 }
 
-.slideshow-pill-menu button[aria-checked="true"]::before {
+.popover-menu button[aria-checked="true"]::before {
   content: "✓";
   position: absolute;
-  left: 10px;
+  left: 11px;
   color: var(--primary);
+  font-weight: 700;
+}
+
+.popover-menu-icon {
+  position: absolute;
+  left: 8px;
+  width: 18px;
+  text-align: center;
+}
+
+.popover-menu-section {
+  display: flex;
+  flex-direction: column;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--glass-divider);
+}
+
+/* Hide the Manage section entirely while all its actions are hidden (locked). */
+.popover-menu-section:not(:has(> button:not([hidden]))) {
+  display: none;
+}
+
+.header-more {
+  position: relative;
+}
+
+.header-menu {
+  top: calc(100% + 8px);
+  right: 0;
+}
+
+.slideshow-pill-menu {
+  right: 0;
+  bottom: calc(100% + 8px);
 }

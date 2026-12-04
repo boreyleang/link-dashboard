@@ -36,6 +36,7 @@ import { createBookmarksModel } from './ui/bookmarks.js';
 import { createKeyboardModel } from './ui/keyboard.js';
 import { createImageCacheModel } from './ui/image-cache.js';
 import { createSlideshowModel } from './ui/slideshow.js';
+import { createHeaderMenuModel } from './ui/header-menu.js';
 
 const els = {
   app: document.getElementById('app'),
@@ -146,6 +147,8 @@ const els = {
   btnSlideshowPillPause: document.getElementById('btn-slideshow-pill-pause'),
   btnSlideshowPillMore: document.getElementById('btn-slideshow-pill-more'),
   slideshowPillMenu: document.getElementById('slideshow-pill-menu'),
+  btnHeaderMore: document.getElementById('btn-header-more'),
+  headerMenu: document.getElementById('header-menu'),
   bgPreviewWrap: document.getElementById('bg-preview-wrap'),
   bgPreview: document.getElementById('bg-preview'),
   settingColumns: document.getElementById('setting-columns'),
@@ -190,6 +193,7 @@ const els = {
   bulkFavoriteBtn: document.getElementById('bulk-favorite-btn'),
   bulkArchiveBtn: document.getElementById('bulk-archive-btn'),
   bulkDeleteBtn: document.getElementById('bulk-delete-btn'),
+  bulkClearBtn: document.getElementById('bulk-clear-btn'),
   archiveModal: document.getElementById('archive-modal'),
   archiveModalClose: document.getElementById('archive-modal-close'),
   btnArchiveClose: document.getElementById('btn-archive-close'),
@@ -280,6 +284,7 @@ async function init() {
   ctx.backup = createBackupModel(ctx);
   ctx.imageCacheUi = createImageCacheModel(ctx);
   ctx.slideshow = createSlideshowModel(ctx);
+  ctx.headerMenu = createHeaderMenuModel(ctx);
   ctx.palette = createPaletteModel(ctx);
   ctx.keyboard = createKeyboardModel(ctx);
 
@@ -313,6 +318,7 @@ async function init() {
   ctx.backup.init();
   ctx.imageCacheUi.init();
   ctx.slideshow.init();
+  ctx.headerMenu.init();
   ctx.palette.init();
   ctx.keyboard.init();
 
