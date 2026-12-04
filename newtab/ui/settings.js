@@ -109,7 +109,11 @@ export function createSettingsModel(ctx) {
     els.app.dataset.tileSize = settings.tileSize || 'medium';
     els.app.dataset.showLabels = String(settings.showLabels !== false);
     els.app.dataset.groupDisplay = settings.groupDisplay || 'flat';
-    els.app.dataset.showBookmarks = String(Boolean(settings.showBookmarks));
+    const showPanel =
+      Boolean(settings.showBookmarks) ||
+      Boolean(settings.showNotes) ||
+      settings.showRecent !== false;
+    els.app.dataset.showBookmarks = String(showPanel);
 
     const columns = Number(settings.columns) || 0;
     els.grid.dataset.columns = String(columns);
@@ -172,7 +176,7 @@ export function createSettingsModel(ctx) {
 
   function setBgMode(mode, { fromUser = false } = {}) {
     bgMode = BG_MODES.has(mode) ? mode : 'none';
-    setActiveTab('[data-bg-mode]', '.bg-picker [data-bg-panel]', 'bgPanel', bgMode);
+    setActiveTab('[data-bg-mode]', '.bg-picker [data-bg-panel]', 'bgPanel', bgMode, 'bgMode');
     if (bgMode === 'none') {
       els.settingBgImage.value = '';
       els.settingBgImageUrl.value = '';

@@ -1,4 +1,5 @@
 import { loadState, saveState } from '../lib/storage.js';
+import { resolveTheme } from '../lib/theme.js';
 
 function createId() {
   return `sc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
@@ -46,6 +47,10 @@ async function loadGroups() {
   const state = await loadState();
   const shortcuts = state.shortcuts || [];
   const settings = state.settings || {};
+
+  const prefersLight = Boolean(window.matchMedia?.('(prefers-color-scheme: light)').matches);
+  const resolvedTheme = resolveTheme(settings.theme, prefersLight);
+  document.documentElement.setAttribute('data-theme', resolvedTheme);
 
   // Start with default groups from settings
   const defaultGroups = settings.groupOrder || ['Popular', 'Social', 'Entertainment', 'Shopping'];
