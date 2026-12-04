@@ -106,6 +106,44 @@ export function createSlideshowModel(ctx) {
       ? `${idx + 1}/${total} · Fixed`
       : `${idx + 1}/${total} · ${intervalSec}s`;
     els.slideshowPill.title = slide.category ? `${label} — ${detail}` : detail;
+    updatePauseButton(playback);
+  }
+
+  function updatePauseButton(playback = getHostedOptions(state.getSettings()).playback) {
+    const btn = els.btnSlideshowPillPause;
+    if (!btn) return;
+    const paused = playback === 'fixed';
+    btn.textContent = paused ? '▶' : '⏸';
+    btn.title = paused ? 'Resume slideshow' : 'Pause slideshow (keep this wallpaper)';
+    btn.setAttribute('aria-label', paused ? 'Resume slideshow' : 'Pause slideshow');
+    btn.setAttribute('aria-pressed', String(paused));
+  }
+
+  async function togglePause() {
+    const settings = state.getSettings();
+    if (resolveBackgroundMode(settings) !== 'anime') return;
+    const paused = getHostedOptions(settings).playback === 'fixed';
+    state.patchSettings({ backgroundHostedPlayback: paused ? 'slideshow' : 'fixed' });
+    await state.persist();
+    // Restart so the timer matches the new playback; the current slide stays.
+    clearTimer();
+    const next = state.getSettings();
+    const live = getHostedOptions(next);
+    updatePill(hostedSlideshowStore.getCurrentSlide(live.category), next);
+    if (live.playback === 'slideshow') startTimer(live.intervalSec);
+  }
+
+  function setMenuOpen(open) {
+    const menu = els.slideshowPillMenu;
+    if (!menu) return;
+    menu.hidden = !open;
+    els.btnSlideshowPillMore?.setAttribute('aria-expanded', String(open));
+    if (!open) return;
+    const display = state.getSettings().groupDisplay || 'flat';
+    for (const item of menu.querySelectorAll('[data-display]')) {
+      item.setAttribute('aria-checked', String(item.dataset.display === display));
+    }
+    menu.querySelector('[aria-checked="true"]')?.focus();
   }
 
   async function applySlideToDom(slide, settings = state.getSettings(), attemptsLeft = 3) {
@@ -173,24 +211,27 @@ export function createSlideshowModel(ctx) {
       console.warn('Could not load anime wallpapers:', err);
     });
 
-    if (playback === 'slideshow') {
-      timer = setInterval(async () => {
-        const currentSettings = state.getSettings();
-        if (resolveBackgroundMode(currentSettings) !== 'anime') {
-          stop();
-          return;
-        }
-        const live = getHostedOptions(currentSettings);
-        if (live.playback === 'fixed') {
-          clearTimer();
-          return;
-        }
-        const slide = await hostedSlideshowStore.advance(live.category, {
-          random: isRandomCategory(live.category),
-        });
-        if (slide) applySlideToDom(slide, currentSettings);
-      }, intervalSec * 1000);
-    }
+    if (playback === 'slideshow') startTimer(intervalSec);
+  }
+
+  function startTimer(intervalSec) {
+    clearTimer();
+    timer = setInterval(async () => {
+      const currentSettings = state.getSettings();
+      if (resolveBackgroundMode(currentSettings) !== 'anime') {
+        stop();
+        return;
+      }
+      const live = getHostedOptions(currentSettings);
+      if (live.playback === 'fixed') {
+        clearTimer();
+        return;
+      }
+      const slide = await hostedSlideshowStore.advance(live.category, {
+        random: isRandomCategory(live.category),
+      });
+      if (slide) applySlideToDom(slide, currentSettings);
+    }, intervalSec * 1000);
   }
 
   async function nextSlide() {
@@ -248,6 +289,29 @@ export function createSlideshowModel(ctx) {
     els.btnSlideshowPillNext?.addEventListener('click', () => {
       nextSlide();
     });
+    els.btnSlideshowPillPause?.addEventListener('click', () => {
+      togglePause();
+    });
+    els.btnSlideshowPillMore?.addEventListener('click', (event) => {
+      event.stopPropagation();
+      setMenuOpen(els.slideshowPillMenu?.hidden ?? false);
+    });
+    els.slideshowPillMenu?.addEventListener('click', async (event) => {
+      const item = event.target.closest('[data-display]');
+      if (!item) return;
+      setMenuOpen(false);
+      await ctx.groups?.setDisplay(item.dataset.display);
+    });
+    document.addEventListener('click', (event) => {
+      if (els.slideshowPillMenu?.hidden) return;
+      if (els.slideshowPill?.contains(event.target)) return;
+      setMenuOpen(false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || els.slideshowPillMenu?.hidden) return;
+      setMenuOpen(false);
+      els.btnSlideshowPillMore?.focus();
+    });
   }
 
   return {
@@ -255,6 +319,7 @@ export function createSlideshowModel(ctx) {
     start,
     stop,
     nextSlide,
+    togglePause,
     advanceSlide,
     loadHostedSlides,
     setHostedCategory,

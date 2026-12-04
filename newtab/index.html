@@ -833,7 +833,16 @@
     <div class="slideshow-pill" id="slideshow-pill" hidden>
       <span class="slideshow-pill-city" id="slideshow-pill-city"></span>
       <span class="slideshow-pill-count" id="slideshow-pill-count"></span>
+      <button type="button" class="slideshow-pill-next" id="btn-slideshow-pill-pause" title="Pause slideshow" aria-label="Pause slideshow" aria-pressed="false">⏸</button>
       <button type="button" class="slideshow-pill-next" id="btn-slideshow-pill-next" title="Next anime wallpaper" aria-label="Next anime wallpaper">⏭</button>
+      <button type="button" class="slideshow-pill-next" id="btn-slideshow-pill-more" title="More actions" aria-label="More actions" aria-haspopup="menu" aria-expanded="false">⋯</button>
+      <div class="slideshow-pill-menu" id="slideshow-pill-menu" role="menu" hidden>
+        <div class="slideshow-pill-menu-label">Display mode</div>
+        <button type="button" role="menuitemradio" aria-checked="false" data-display="grid">Grid</button>
+        <button type="button" role="menuitemradio" aria-checked="false" data-display="tabs">Tabs</button>
+        <button type="button" role="menuitemradio" aria-checked="false" data-display="list">List</button>
+        <button type="button" role="menuitemradio" aria-checked="false" data-display="flat">Flat</button>
+      </div>
     </div>
 
     <!-- Command palette -->

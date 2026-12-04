@@ -3481,3 +3481,57 @@ html[data-theme="light"][data-has-bg-photo="true"] .dev-badge {
   background: var(--glass-bg-hover);
   transform: scale(1.05);
 }
+
+.slideshow-pill-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  min-width: 150px;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--glass-overlay-bg);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: var(--glass-inner-glow), var(--glass-shadow-hover);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+.slideshow-pill-menu[hidden] {
+  display: none;
+}
+
+.slideshow-pill-menu-label {
+  padding: 4px 10px 6px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.slideshow-pill-menu button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  padding: 6px 10px 6px 28px;
+  border-radius: 8px;
+  cursor: pointer;
+  position: relative;
+}
+
+.slideshow-pill-menu button:hover,
+.slideshow-pill-menu button:focus-visible {
+  background: var(--glass-bg-hover);
+  outline: none;
+}
+
+.slideshow-pill-menu button[aria-checked="true"]::before {
+  content: "✓";
+  position: absolute;
+  left: 10px;
+  color: var(--primary);
+}

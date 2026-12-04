@@ -198,12 +198,15 @@ export function createGroupsModel(ctx) {
     render();
   }
 
-  async function onGroupDisplayChange(event) {
-    const display = event.target.value;
+  async function setDisplay(display) {
     state.patchSettings({ groupDisplay: display });
     els.app.dataset.groupDisplay = display;
     await state.persist();
     grid.render();
+  }
+
+  function onGroupDisplayChange(event) {
+    return setDisplay(event.target.value);
   }
 
   function init() {
@@ -212,5 +215,5 @@ export function createGroupsModel(ctx) {
     els.btnGroupsClose.addEventListener('click', () => els.groupsModal.close());
   }
 
-  return { init, open, render };
+  return { init, open, render, setDisplay };
 }
