@@ -9,9 +9,10 @@ export function createBulkModel(ctx) {
   const { els, state, selection, grid, toast } = ctx;
 
   function updateToolbar() {
-    if (ctx.lock.locked) { els.bulkToolbar.hidden = true; return; }
-    els.bulkToolbar.hidden = false;
     const n = selection.size();
+    // Floating bar: only shown while something is selected in unlocked mode.
+    if (ctx.lock.locked || n === 0) { els.bulkToolbar.hidden = true; return; }
+    els.bulkToolbar.hidden = false;
     const total = state.getShortcuts().length;
     els.bulkCount.textContent = `${n} selected`;
     els.bulkSelectAll.indeterminate = n > 0 && n < total;
@@ -113,6 +114,11 @@ export function createBulkModel(ctx) {
     els.bulkFavoriteBtn.addEventListener('click', onFavorite);
     els.bulkArchiveBtn.addEventListener('click', onArchive);
     els.bulkDeleteBtn.addEventListener('click', onDelete);
+    els.bulkClearBtn.addEventListener('click', () => {
+      selection.clear();
+      grid.render();
+      updateToolbar();
+    });
   }
 
   return { init, updateToolbar };

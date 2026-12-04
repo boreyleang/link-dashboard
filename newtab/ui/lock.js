@@ -18,7 +18,7 @@ export function createLockModel({ els, state, selection, toast }) {
     els.btnBackup.hidden = locked;
     els.btnSettings.hidden = locked;
     if (locked) selection.clear();
-    els.bulkToolbar.hidden = locked;
+    els.bulkToolbar.hidden = locked || selection.size() === 0;
     if (locked) {
       els.lockIcon.textContent = '🔒';
       els.lockLabel.textContent = 'Locked';

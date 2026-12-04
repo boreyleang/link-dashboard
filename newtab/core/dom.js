@@ -39,9 +39,9 @@ export function toColorInput(value, fallback = '#4f6ef7') {
  * Toggle a tab/panel pair so only the chosen mode is active.
  * Shared by icon-source and background-source pickers.
  */
-export function setActiveTab(tabSelector, panelSelector, dataKey, mode) {
+export function setActiveTab(tabSelector, panelSelector, dataKey, mode, tabDataKey = dataKey) {
   for (const tab of document.querySelectorAll(tabSelector)) {
-    const active = tab.dataset[dataKey] === mode;
+    const active = tab.dataset[tabDataKey] === mode;
     tab.classList.toggle('is-active', active);
     tab.setAttribute('aria-selected', String(active));
     tab.setAttribute('tabindex', active ? '0' : '-1');

@@ -11,6 +11,7 @@ import {
   getHostedSlideLabel,
   hostedSlideshowStore,
 } from '../../lib/hosted-wallpapers.js';
+import { bindPopoverMenu, bindDisplayItems, syncDisplayItems } from './popover-menu.js';
 
 export function resolveBackgroundMode(settings) {
   const mode = settings?.backgroundMode;
@@ -106,6 +107,31 @@ export function createSlideshowModel(ctx) {
       ? `${idx + 1}/${total} · Fixed`
       : `${idx + 1}/${total} · ${intervalSec}s`;
     els.slideshowPill.title = slide.category ? `${label} — ${detail}` : detail;
+    updatePauseButton(playback);
+  }
+
+  function updatePauseButton(playback = getHostedOptions(state.getSettings()).playback) {
+    const btn = els.btnSlideshowPillPause;
+    if (!btn) return;
+    const paused = playback === 'fixed';
+    btn.textContent = paused ? '▶' : '⏸';
+    btn.title = paused ? 'Resume slideshow' : 'Pause slideshow (keep this wallpaper)';
+    btn.setAttribute('aria-label', paused ? 'Resume slideshow' : 'Pause slideshow');
+    btn.setAttribute('aria-pressed', String(paused));
+  }
+
+  async function togglePause() {
+    const settings = state.getSettings();
+    if (resolveBackgroundMode(settings) !== 'anime') return;
+    const paused = getHostedOptions(settings).playback === 'fixed';
+    state.patchSettings({ backgroundHostedPlayback: paused ? 'slideshow' : 'fixed' });
+    await state.persist();
+    // Restart so the timer matches the new playback; the current slide stays.
+    clearTimer();
+    const next = state.getSettings();
+    const live = getHostedOptions(next);
+    updatePill(hostedSlideshowStore.getCurrentSlide(live.category), next);
+    if (live.playback === 'slideshow') startTimer(live.intervalSec);
   }
 
   async function applySlideToDom(slide, settings = state.getSettings(), attemptsLeft = 3) {
@@ -173,24 +199,27 @@ export function createSlideshowModel(ctx) {
       console.warn('Could not load anime wallpapers:', err);
     });
 
-    if (playback === 'slideshow') {
-      timer = setInterval(async () => {
-        const currentSettings = state.getSettings();
-        if (resolveBackgroundMode(currentSettings) !== 'anime') {
-          stop();
-          return;
-        }
-        const live = getHostedOptions(currentSettings);
-        if (live.playback === 'fixed') {
-          clearTimer();
-          return;
-        }
-        const slide = await hostedSlideshowStore.advance(live.category, {
-          random: isRandomCategory(live.category),
-        });
-        if (slide) applySlideToDom(slide, currentSettings);
-      }, intervalSec * 1000);
-    }
+    if (playback === 'slideshow') startTimer(intervalSec);
+  }
+
+  function startTimer(intervalSec) {
+    clearTimer();
+    timer = setInterval(async () => {
+      const currentSettings = state.getSettings();
+      if (resolveBackgroundMode(currentSettings) !== 'anime') {
+        stop();
+        return;
+      }
+      const live = getHostedOptions(currentSettings);
+      if (live.playback === 'fixed') {
+        clearTimer();
+        return;
+      }
+      const slide = await hostedSlideshowStore.advance(live.category, {
+        random: isRandomCategory(live.category),
+      });
+      if (slide) applySlideToDom(slide, currentSettings);
+    }, intervalSec * 1000);
   }
 
   async function nextSlide() {
@@ -248,6 +277,16 @@ export function createSlideshowModel(ctx) {
     els.btnSlideshowPillNext?.addEventListener('click', () => {
       nextSlide();
     });
+    els.btnSlideshowPillPause?.addEventListener('click', () => {
+      togglePause();
+    });
+    const menu = els.slideshowPillMenu;
+    bindPopoverMenu({
+      button: els.btnSlideshowPillMore,
+      menu,
+      onOpen: () => syncDisplayItems(menu, state.getSettings().groupDisplay || 'flat'),
+    });
+    bindDisplayItems(menu, ctx);
   }
 
   return {
@@ -255,6 +294,7 @@ export function createSlideshowModel(ctx) {
     start,
     stop,
     nextSlide,
+    togglePause,
     advanceSlide,
     loadHostedSlides,
     setHostedCategory,

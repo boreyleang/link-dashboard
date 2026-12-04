@@ -73,7 +73,7 @@ export function createShortcutFormModel(ctx) {
 
   function setIconMode(mode) {
     iconMode = ICON_MODES.has(mode) ? mode : 'url';
-    setActiveTab('[data-icon-mode]', '.icon-picker [data-panel]', 'panel', iconMode);
+    setActiveTab('[data-icon-mode]', '.icon-picker [data-panel]', 'panel', iconMode, 'iconMode');
     if (iconMode === 'url') {
       const value = els.fieldIconUrl.value.trim();
       customIconValue = value;
